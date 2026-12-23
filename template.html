@@ -1,49 +1,50 @@
 <!DOCTYPE html>
 <html lang="uz"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Polyglot boshqaruv</title>
+<meta name="theme-color" content="#ffffff"><script>!function(){try{var q=JSON.parse(localStorage.getItem("polyglot-pref")||"{}");if(q.theme==="dark"||((q.theme||"auto")==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}}()</script><title>Polyglot boshqaruv</title>
 <style>
-:root{--navy:#1f1f9c;--navy-d:#17177a;--tint:#ececfa;--orange:#ec901d;--otint:#fdf0dd;--otext:#8a4b00;--bg:#f5f5fb;--ink:#1b1b33;--mute:#5d5d78;--line:#e0e0ee;--red:#b3261e;--rtint:#fbe9e7;--green:#17693f;--gtint:#e3f3ea}
+:root{--navy:#1f1f9c;--navy-d:#17177a;--tint:#ececfa;--orange:#ec901d;--otint:#fdf0dd;--otext:#8a4b00;--bg:#f5f5fb;--ink:#1b1b33;--mute:#5d5d78;--line:#e0e0ee;--red:#b3261e;--rtint:#fbe9e7;--green:#17693f;--gtint:#e3f3ea;--card:#fff;--edge:#b9b9d0;--track:#e6e6f4;--acc:#1f1f9c;--toast:#1b1b33;--logo:#1f1f9c;color-scheme:light}
+[data-theme=dark]{--navy:#3d3dcc;--navy-d:#3232b4;--tint:#2a2a4d;--otint:#3b2a12;--otext:#ffc987;--bg:#111120;--ink:#ececf7;--mute:#a9a9c4;--line:#33334f;--red:#ff9a91;--rtint:#47201d;--green:#7bdca6;--gtint:#17382a;--card:#1b1b30;--edge:#54547a;--track:#26263f;--acc:#b4b4ff;--toast:#3a3a5e;--logo:#fff;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Nunito Sans",Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
-header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:8px 16px}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:8px 16px}
 header .logo{height:42px;display:block}
 header select{margin-left:auto;max-width:46vw;width:220px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;min-width:0;border:0;background:none;padding:7px 1px;font-size:11.5px;color:var(--mute);min-height:56px}
 nav svg{width:22px;height:22px;display:block;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav button[aria-current]{color:var(--navy);font-weight:700}
+nav button[aria-current]{color:var(--acc);font-weight:700}
 main{padding:18px 16px 100px;max-width:1080px;margin:auto}
 h1{font-size:25px;margin:0;letter-spacing:-.01em}h2{font-size:18px;margin:0 0 8px}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
-.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 15px;min-height:44px;font-weight:600}
-.btn:hover{border-color:var(--navy)}
-.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}.btn.pri:hover{background:var(--navy-d)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 15px;min-height:44px;font-weight:600}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--navy);border-color:var(--acc);color:#fff}.btn.pri:hover{background:var(--navy-d)}
 .btn.danger{color:var(--red)}
 .row-btns{display:flex;flex-wrap:wrap;gap:8px}
-input,select{border:1px solid #b9b9d0;border-radius:10px;padding:9px 11px;background:#fff;min-height:44px;width:100%}
+input,select{border:1px solid var(--edge);border-radius:10px;padding:9px 11px;background:var(--card);min-height:44px;width:100%}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.tools .wide{grid-column:1/-1}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:22px;overflow:hidden}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:22px;overflow:hidden}
 .stats div{padding:12px 12px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);margin:0 -1px -1px 0}
 .stats span{display:block;color:var(--mute);font-size:14px}.stats b{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
 section{margin-bottom:24px}
-.list{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;border-bottom:1px solid var(--line);padding:11px 14px;min-height:60px}
 .item:last-child{border-bottom:0}button.item:hover{background:var(--tint)}
 .item>.g:not(.tag){flex:1;min-width:0}.item b,.item small{display:block;overflow-wrap:anywhere}.item small{color:var(--mute);font-size:14px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700;text-align:right}
 .debt{color:var(--red)}.ok{color:var(--green)}
-.tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700;background:var(--tint);color:var(--navy);white-space:nowrap}
+.tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700;background:var(--tint);color:var(--acc);white-space:nowrap}
 .tag.o{background:var(--otint);color:var(--otext)}.tag.g{background:var(--gtint);color:var(--green)}
 .empty{padding:26px 16px;text-align:center;color:var(--mute)}
 .note{background:var(--otint);color:var(--otext);border-radius:12px;padding:11px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.att{display:flex;gap:6px}.att button{width:44px;height:44px;border-radius:10px;border:1px solid #b9b9d0;background:#fff;font-weight:700}
-.att .p[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.att{display:flex;gap:6px}.att button{width:44px;height:44px;border-radius:10px;border:1px solid var(--edge);background:var(--card);font-weight:700}
+.att .p[aria-pressed=true]{background:#17693f;border-color:#17693f;color:#fff}
 .att .l[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:#1b1b33}
-.att .a[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.att .a[aria-pressed=true]{background:#b3261e;border-color:#b3261e;color:#fff}
 dialog{border:0;border-radius:18px;padding:20px;width:min(480px,calc(100vw - 24px));max-height:88vh;overflow:auto;color:var(--ink)}
 dialog::backdrop{background:#12123c8c}
 label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}label input,label select{margin-top:4px;font-weight:400;font-size:16px}
@@ -51,7 +52,7 @@ label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}label inpu
 .foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
 .err{color:var(--red);min-height:1.4em;font-size:14px;margin:4px 0 0}
 .chg{display:flex;align-items:center;gap:10px;margin:6px 0}.chg span{flex:1}.chg input{width:150px;text-align:right}
-#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--toast);color:#fff;padding:10px 18px;border-radius:10px;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
 #toast.on{opacity:1}
 @media(min-width:860px){
  header{padding:10px 24px}header .logo{height:48px}
@@ -66,24 +67,24 @@ label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}label inpu
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 .only-m{}.coin{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.coin::before{content:"";display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--orange);box-shadow:inset 0 0 0 .13em #fff8,0 0 0 1px #b96a08;margin-right:.4em;vertical-align:-.06em}
 .hero{background:var(--navy);color:#fff;border-radius:18px;padding:20px;margin-bottom:22px}.hero .coin{font-size:42px;line-height:1.1;display:block}.hero p{margin:0}.hero .ranks{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:14px}.hero .ranks b{display:block;font-size:21px}
-.tabs{display:flex;gap:4px;background:#e6e6f4;border-radius:12px;padding:4px;margin-bottom:12px}.tabs button{flex:1;border:0;background:none;border-radius:9px;min-height:44px;font-weight:600;padding:6px 4px}.tabs button[aria-pressed=true]{background:#fff;color:var(--navy)}
-.pos{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--tint);color:var(--navy);font-variant-numeric:tabular-nums}.pos.p1{background:var(--orange);color:#1b1b33}.pos.p2{background:#cfcfe0;color:#1b1b33}.pos.p3{background:#e3b98a;color:#1b1b33}
-.item.me{background:var(--otint)}.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}.good{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px}.good .em{font-size:38px;line-height:1.2}.good small{color:var(--mute)}.good .btn{margin-top:auto}.btn:disabled{opacity:.5;cursor:not-allowed}
-.login{max-width:440px;margin:4vh auto}.login .list{margin:16px 0}.sel{border:2px solid var(--navy)}
+.tabs{display:flex;gap:4px;background:var(--track);border-radius:12px;padding:4px;margin-bottom:12px}.tabs button{flex:1;border:0;background:none;border-radius:9px;min-height:44px;font-weight:600;padding:6px 4px}.tabs button[aria-pressed=true]{background:var(--card);color:var(--acc)}
+.pos{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--tint);color:var(--acc);font-variant-numeric:tabular-nums}.pos.p1{background:var(--orange);color:#1b1b33}.pos.p2{background:#cfcfe0;color:#1b1b33}.pos.p3{background:#e3b98a;color:#1b1b33}
+.item.me{background:var(--otint)}.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}.good{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px}.good .em{font-size:38px;line-height:1.2}.good small{color:var(--mute)}.good .btn{margin-top:auto}.btn:disabled{opacity:.5;cursor:not-allowed}
+.login{max-width:440px;margin:4vh auto}.login .list{margin:16px 0}
 header .who{margin-left:auto;text-align:right;font-size:14px;line-height:1.25;min-width:0;overflow-wrap:anywhere}header .out{padding:8px 12px}header select+.out{margin-left:0}.quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 body.nologin nav{display:none}body.nologin main{margin:auto}
 [hidden]{display:none!important}@media(max-width:859px){nav .only-d{display:none}header{gap:8px;padding:8px 12px}header .logo{height:34px;flex:none}header select{width:auto;flex:1;min-width:0;max-width:none}header .out{flex:none}}
 @media(min-width:860px){nav .only-m{display:none!important}}
 .id{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.03em}.id.vip{background:var(--orange);color:#1b1b33;border-radius:6px;padding:1px 7px}
 .hero .idline{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff40;margin-top:16px;padding-top:14px}.hero .id{font-size:20px}.hero .btn{color:var(--ink)}
-.nos{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;margin:12px 0}.no{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;text-align:left;min-height:70px}.no:hover{border-color:var(--navy)}.no b{display:block;font-size:22px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
-.payo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}.payo button{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;min-height:78px;text-align:left;color:var(--ink);cursor:not-allowed}.payo b{display:block;font-size:19px;margin-bottom:4px}
-.att .gr[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}@media(max-width:400px){.att.four{gap:4px}.att.four button{width:40px}}
+.nos{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;margin:12px 0}.no{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px;text-align:left;min-height:70px}.no:hover{border-color:var(--acc)}.no b{display:block;font-size:22px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.payo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}.payo button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:78px;text-align:left;color:var(--ink);cursor:not-allowed}.payo b{display:block;font-size:19px;margin-bottom:4px}
+.att .gr[aria-pressed=true]{background:var(--navy);border-color:var(--acc);color:#fff}@media(max-width:400px){.att.four{gap:4px}.att.four button{width:40px}}
 .gin{width:76px;text-align:center;font-weight:700;padding:9px 4px}.gbox{display:flex;align-items:center;gap:8px}.tag.r{background:var(--rtint);color:var(--red)}
 .cred{background:var(--tint);border-radius:12px;padding:14px;margin:10px 0;font-size:18px;overflow-wrap:anywhere}.cred b{font-variant-numeric:tabular-nums;user-select:all}
 .scale{border-collapse:collapse;margin:6px 0 12px}.scale td,.scale th{padding:5px 22px 5px 0;text-align:left;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 /* Ochilish animatsiyasi: aylanib kichrayadi, "bang", yonga siljiydi, yozuv chiqadi */
-#splash{--u:min(104px,21vw);position:fixed;inset:0;z-index:50;background:#fff;display:grid;place-items:center;overflow:hidden;animation:sp-out .35s ease-in 3.35s forwards}
+#splash{--u:min(104px,21vw);position:fixed;inset:0;z-index:50;background:var(--card);display:grid;place-items:center;overflow:hidden;animation:sp-out .35s ease-in 3.35s forwards}
 .sp-row{display:flex;align-items:flex-start;animation:sp-slide .7s cubic-bezier(.6,0,.2,1) 2s both}
 .sp-clip{overflow:hidden;margin-left:calc(var(--u)*-.42);padding-left:calc(var(--u)*.637)}
 .sp-move{position:relative;z-index:1;perspective:1400px;animation:sp-in .3s both}
@@ -92,7 +93,7 @@ body.nologin nav{display:none}body.nologin main{margin:auto}
 .sp-face{position:absolute;left:0;top:0;width:300%;height:300%;transform:scale(.33333);transform-origin:0 0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.sp-back{transform:translateX(calc(var(--u)*.4195)) rotateY(180deg) translateX(calc(var(--u)*-.4195)) scale(.33333)}
 .sp-text{display:block;height:var(--u);width:calc(var(--u)*2.966);animation:sp-reveal .7s cubic-bezier(.6,0,.2,1) 2s both}
 .sp-ring{position:absolute;left:50%;top:50%;width:var(--u);height:var(--u);margin:calc(var(--u)/-2);border-radius:50%;border:5px solid var(--orange);opacity:0;animation:sp-ring .55s ease-out 1.45s}
-.sp-ring+.sp-ring{border-color:var(--navy);border-width:3px;animation-delay:1.53s}
+.sp-ring+.sp-ring{border-color:var(--acc);border-width:3px;animation-delay:1.53s}
 @keyframes sp-spin{from{transform:scale(6) rotateY(-1080deg)}to{transform:scale(1) rotateY(0deg)}}
 @keyframes sp-bang{0%{transform:scale(.78)}40%{transform:scale(1.16)}70%{transform:scale(.96)}to{transform:none}}
 @keyframes sp-ring{from{transform:scale(.6);opacity:.9}to{transform:scale(3.2);opacity:0}}
@@ -101,13 +102,16 @@ body.nologin nav{display:none}body.nologin main{margin:auto}
 @keyframes sp-out{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#splash,#splash *{animation:none}#splash{animation:sp-out .3s linear .9s forwards}}
 body.busy::after{content:"";position:fixed;top:0;left:0;height:3px;width:40%;background:var(--orange);z-index:60;animation:bz 1s linear infinite}@keyframes bz{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+.plab{font-weight:600;font-size:14px;margin:14px 0 4px}a{color:var(--acc)}dialog{background:var(--card)}#out,#pref{display:grid;place-items:center;flex:none}header .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#pref{width:46px;padding:0}header .who+#pref{margin-left:0}
+@media(max-width:859px){#out{width:44px;padding:0!important}#out span{display:none}#pref{width:44px}header .logo{height:31px!important}html[lang=ru] nav button{font-size:10.5px;letter-spacing:-.02em}}@media(min-width:860px){#out .ic{display:none}}
 </style></head><body>
 <div id="splash" aria-hidden="true"><div class="sp-row"><div class="sp-move"><i class="sp-ring"></i><i class="sp-ring"></i><div class="sp-icon">@@LOGO_ICON@@@@LOGO_BACK@@</div></div><div class="sp-clip">@@LOGO_TEXT@@</div></div></div>
-<header>@@LOGO_FULL@@<select id="branch" aria-label="Filial"></select><span class="who" id="who"></span><button class="btn out" id="out" data-act="logout">Chiqish</button></header>
+<header>@@LOGO_FULL@@<select id="branch" aria-label="Filial"></select><span class="who" id="who"></span><button class="btn" id="pref" data-act="prefs" aria-label="Til va ko‘rinish" title="Til va ko‘rinish"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg></button><button class="btn out" id="out" data-act="logout" aria-label="Chiqish" title="Chiqish"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg><span>Chiqish</span></button></header>
 <nav id="nav" aria-label="Bo‘limlar"></nav><main id="main"></main><dialog id="dlg"></dialog><div id="toast" role="status"></div>
 <script>
 'use strict';
 {const s=document.getElementById('splash'),end=()=>s.remove();s.addEventListener('animationend',e=>{if(e.target===s)end()});s.addEventListener('click',end);document.addEventListener('keydown',end,{once:true});setTimeout(end,4600)}
+@@LANG@@
 const API=@@API@@,KEY='polyglot-online',$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0');
@@ -182,7 +186,7 @@ const pRow=p=>`<div class="item"><span class="g"><b>${esc(db.students.find(s=>s.
 const wait=async(p,ok)=>{try{const r=await p;render();if(ok)toast(ok);return r}catch(e){if(!(e instanceof Out)){toast(e.message);if(db)render()}}};
 const V={
 login(){ return `<div class="login"><h1>Kirish</h1><p>Login va parolni o‘quvchiga ustozi, o‘qituvchiga admin beradi.</p><label>Login<input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Parol<input id="lp" type="password" autocomplete="current-password"></label><p class="err" id="lerr" role="alert"></p>
- <button class="btn pri" data-act="login" style="width:100%">Kirish</button></div>`},
+ <button class="btn pri" data-act="login" style="width:100%">Kirish</button>${prefHtml()}</div>`},
 shome(){const s=st1(),g=grp(s.groupId),x=debt(s.id),pos=q=>{const a=rankS(q,'m'),i=a.find(y=>y.id===s.id);return i?`${i.pos}-o‘rin <small>/ ${a.length}</small>`:'—'},rec=Object.keys(db.att).filter(k=>db.att[k][s.id]).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])),{n,pr}=s.st;
  return `<div class="top"><h1>Salom, ${esc(s.name.split(' ')[0])}!</h1></div><div class="hero"><p>Coinlaringiz</p>${coin(balance(s.id))}${g?`<div class="ranks"><span>Guruhda<b>${pos('g:'+g.id)}</b></span><span>Filialda<b>${pos('b:'+g.branchId)}</b></span><span>Barcha filiallarda<b>${pos('all')}</b></span></div>`:''}<div class="idline"><span>ID raqamingiz<br>${idTag(s)}</span><button class="btn" data-act="gonos">Chiroyli raqam olish</button></div></div>
  <section><div class="list"><div class="item"><span class="g"><b>Keyingi dars</b><small>${esc(g?g.name+', '+tName(g):'')}</small></span><span>${nextLesson(g)}</span></div><button class="item" data-act="nav" data-id="spay"><span class="g"><b>${x>0?'To‘lov qarzi':'To‘lov'}</b></span>${bal(x)}</button><div class="item"><span class="g"><b>Davomat</b><small>${pr} / ${n} dars</small></span><span class="num">${n?Math.round(pr/n*100)+'%':'—'}</span></div><div class="item"><span class="g"><b>O‘rtacha ball</b><small>Imtihonga kirish uchun kamida ${PASS} ball</small></span><span class="num">${avg(s.id)}<br>${examTag(s.id)}</span></div></div></section>
@@ -251,7 +255,7 @@ const D='only-d',NAVS={admin:[...NAV.slice(0,4),[...NAV[4],D],['grades','Baholar
 teacher:[['thome','Asosiy',NAV[0][2]],NAV[2],['grades','Baho',IC.c],['tstud','O‘quvchilar',NAV[1][2]],['rating','Reyting',IC.r]],student:[['shome','Asosiy',NAV[0][2]],['shop','Do‘kon',IC.s],['rating','Reyting',IC.r],['spay','To‘lovlar',NAV[3][2]]]};
 const HOME={admin:'home',teacher:'thome',student:'shome'};
 function render(){const inn=!!(me&&db);if(!inn)page='login';else if(page!=='more'&&!NAVS[me.role].some(n=>n[0]===page))page=HOME[me.role];
- document.body.classList.toggle('nologin',!inn);$('#branch').hidden=!inn||me.role!=='admin';$('#out').hidden=!inn;$('#who').hidden=!inn||me.role==='admin';$('#who').textContent=!inn?'':isS()?st1().name:isT()?db.teachers.find(t=>t.id===me.id).name:'';$('#branch').innerHTML=inn?opt([['','Barcha filiallar'],...db.branches.map(b=>[b.id,b.name])],fBranch):'';
+ document.body.classList.toggle('nologin',!inn);$('#branch').hidden=!inn||me.role!=='admin';$('#out').hidden=$('#pref').hidden=!inn;$('#who').hidden=!inn||me.role==='admin';$('#who').textContent=!inn?'':isS()?st1().name:isT()?db.teachers.find(t=>t.id===me.id).name:'';$('#branch').innerHTML=inn?opt([['','Barcha filiallar'],...db.branches.map(b=>[b.id,b.name])],fBranch):'';
  $('#nav').innerHTML=(inn?NAVS[me.role]:[]).map(n=>`<button class="${n[3]||''}" data-act="nav" data-id="${n[0]}"${page===n[0]||(n[0]==='more'&&NAVS.admin.some(x=>x[0]===page&&x[3]===D))?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${n[2]}</svg>${n[1]}</button>`).join('');
  $('#main').innerHTML=(inn&&db.demo&&(page==='home')?'<div class="note"><span>Bular namuna: ismlar, narxlar va to‘lovlar o‘ylab topilgan.</span><button class="btn" data-act="clear">Bo‘sh bazadan boshlash</button></div>':'')+V[page]()}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
@@ -277,6 +281,7 @@ function payInfo(force){const g=grp(val('groupId')),d=toNum(val('discount')||0),
  b.innerHTML=!g?'Guruh tanlanmagan, to‘lov hisoblanmaydi.':m===null?'Chegirma 0 dan 100 gacha bo‘lsin.':`Oylik to‘lov: <b>${sum(m)}</b>${d?` <small>(guruh narxi ${sum(g.price)}, chegirma ${d}%)</small>`:''}<br><small>Har oy avtomatik yoziladi.</small>`;
  if(f){f.closest('label').hidden=!g;if(m!==null&&!f.dataset.own)f.value=fmt(m)}}
 const A={
+prefs(){modal('Til va ko‘rinish',prefHtml())},pref(k,v){PREF[k]=v;try{localStorage.setItem('polyglot-pref',JSON.stringify(PREF))}catch(e){}applyPref()},
 async login(){const u=$('#lu').value.trim(),w=$('#lp').value.trim(),bad=m=>{const e=$('#lerr');if(e)e.textContent=m};if(!u||!w)return bad('Login va parolni yozing.');if(busy)return;bad('');
  try{const r=await rpc('polyglot_login',{p_login:u,p_pass:w});if(r.error)return bad(r.error);token=r.token;seen.clear();setState(r.state);fBranch=fGroup=rScope=aGroup=cGroup=q='';fState='active';rTab='s';shopTab='g';noq='';try{localStorage.setItem(KEY,token)}catch(e){}go(HOME[me.role])}catch(e){bad(e.message)}},
 creds(x,t){render();modal(t,`<p>${esc(x.name)} dasturga shu bilan kiradi. Parol faqat hozir ko‘rinadi:</p><div class="cred">Login: <b>${esc(x.login)}</b><br>Parol: <b>${esc(x.pass)}</b></div>`,'Nusxalash',()=>{const s='Polyglot\nLogin: '+x.login+'\nParol: '+x.pass,f=()=>{const e=document.createElement('textarea');e.value=s;$('#dlg').append(e);e.select();document.execCommand('copy');e.remove()};
@@ -351,5 +356,5 @@ document.addEventListener('change',e=>{const t=e.target,v=t.value;if(t.classList
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(t.id==='lu')$('#lp').focus();else if(t.id==='lp')A.login();else if(t.classList.contains('gin')){const a=[...document.querySelectorAll('.gin')],n=a[a.indexOf(t)+1];n?n.focus():t.blur()}});
 $('#dlg').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();A.ok()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(5000)});
-render();if(token)api('state').then(()=>go(HOME[me.role])).catch(e=>{if(!(e instanceof Out)){const x=$('#lerr');if(x)x.textContent=e.message}});
+render();applyPref();if(token)api('state').then(()=>go(HOME[me.role])).catch(e=>{if(!(e instanceof Out)){const x=$('#lerr');if(x)x.textContent=e.message}});
 </script></body></html>

@@ -1,0 +1,60 @@
+/* Til va tungi rejim. Matnlar o'zbekcha yoziladi, ekranga chiqishda tarjima qilinadi (lug'at: lang.txt) */
+const DICT=@@DICT@@,PREF={lang:'uz',theme:'auto'};try{Object.assign(PREF,JSON.parse(localStorage.getItem('polyglot-pref')||'{}'))}catch(e){}
+const L=()=>PREF.lang==='en'?0:1,EN_M=['January','February','March','April','May','June','July','August','September','October','November','December'],RU_M=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'],RU_G=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],UZ_M=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'],MR=UZ_M.join('|');
+const num=x=>+String(x).replace(/\D/g,''),ru=(n,a,b,c)=>{n=num(n);const d=n%10,h=n%100;return d===1&&h!==11?a:d>1&&d<5&&(h<12||h>14)?b:c},en=(n,a)=>num(n)===1?a:a+'s';
+const N='([\\d\\s\\u00a0]+)',RX=(s,e,r)=>[RegExp('^'+s+'$'),e,r];
+const RULES=[
+ RX('Salom, (.+)!',a=>`Hello, ${a}!`,a=>`Привет, ${a}!`),
+ RX('(\\d+)-filial',a=>`Branch ${a}`,a=>`Филиал ${a}`),
+ RX(N+' ta o‘quvchi|'+N+' o‘quvchi',(a,b)=>`${a||b} ${en(a||b,'student')}`,(a,b)=>`${a||b} ${ru(a||b,'ученик','ученика','учеников')}`),
+ RX(N+' kishi',a=>`${a} ${en(a,'student')}`,a=>`${a} чел.`),
+ RX(N+' guruh',a=>`${a} ${en(a,'group')}`,a=>`${a} ${ru(a,'группа','группы','групп')}`),
+ RX('davomat (\\d+)%',a=>`attendance ${a}%`,a=>`посещаемость ${a}%`),
+ RX('(\\d+)-o‘rin(.*)',(a,b)=>`#${a}${b}`,(a,b)=>`${a} место${b}`),
+ RX(N+' dona bor',a=>`${a} in stock`,a=>`в наличии: ${a}`),
+ RX(N+' ta bo‘sh',a=>`${a} free`,a=>`свободно: ${a}`),
+ RX('masalan (\\d+)',a=>`e.g. ${a}`,a=>`например ${a}`),
+ RX(N+' yetmaydi',a=>`${a} short`,a=>`не хватает ${a}`),
+ RX(N+' coin yetmaydi',a=>`${a} more coins needed`,a=>`не хватает ${a} коинов`),
+ RX(N+' coin',a=>`${a} ${en(a,'coin')}`,a=>`${a} ${ru(a,'коин','коина','коинов')}`),
+ RX('([\\d,]+) ball \\((\\d) baho\\)',(a,b)=>`${a} points (grade ${b})`,(a,b)=>`${a} ${a.includes(',')?'балла':ru(a,'балл','балла','баллов')} (оценка ${b})`),
+ RX('([\\d,]+) ball',a=>`${a} points`,a=>`${a} ${a.includes(',')?'балла':ru(a,'балл','балла','баллов')}`),
+ RX('(\\d) baho',a=>`Grade ${a}`,a=>`Оценка ${a}`),
+ RX('(\\d+) / (\\d+) dars',(a,b)=>`${a} / ${b} lessons`,(a,b)=>`${a} / ${b} уроков`),
+ RX('(\\d+%) \\((\\d+/\\d+) dars\\)',(a,b)=>`${a} (${b} lessons)`,(a,b)=>`${a} (${b} уроков)`),
+ RX('(\\d+) yangi buyurtma',a=>`${a} new ${en(a,'order')}`,a=>`новых заказов: ${a}`),
+ RX('Hammasi \\((\\d+)\\)',a=>`Show all (${a})`,a=>`Все (${a})`),
+ RX('(.+) / oy',a=>`${tr(a)} / month`,a=>`${tr(a)} / мес.`),
+ RX('(.+) \\(siz\\)',a=>`${tr(a)} (you)`,a=>`${tr(a)} (вы)`),RX('(.+) \\(sizniki\\)',a=>`${tr(a)} (yours)`,a=>`${tr(a)} (ваш)`),
+ RX('(.+) \\(qarz '+N+'\\)',(a,b)=>`${a} (owes ${b})`,(a,b)=>`${a} (долг ${b})`),
+ RX('\\(guruh narxi (.+), chegirma (\\d+)%\\)',(a,b)=>`(group price ${tr(a)}, discount ${b}%)`,(a,b)=>`(цена группы ${tr(a)}, скидка ${b}%)`),
+ RX('(\\d+) baho, coin',a=>`Grade ${a}, coins`,a=>`Оценка ${a}, коинов`),RX('(.+), coin',a=>`${tr(a)}, coins`,a=>`${tr(a)}, коинов`),RX('(.+), ball',a=>`${a}, points`,a=>`${a}, балл`),
+ RX('(\\d+) band\\.',a=>`${a} is taken.`,a=>`${a} занят.`),
+ RX('Imtihonga kirish uchun kamida (\\d+) ball',a=>`At least ${a} points to take the exam`,a=>`Для допуска к экзамену нужно не менее ${a} баллов`),
+ RX('O‘rtachasi (\\d+) dan past o‘quvchi imtihonga kirmaydi\\.',a=>`Students with an average below ${a} are not admitted to the exam.`,a=>`Ученики со средним баллом ниже ${a} не допускаются к экзамену.`),
+ RX('Darsga keldi: (\\d+), kechikdi: (\\d+)\\. Ball: 90–100 uchun (\\d+), 70–89 uchun (\\d+), 60–69 uchun (\\d+), 60 dan past uchun (\\d+) coin\\.',(a,b,c,d,e,f)=>`Attended: ${a}, late: ${b}. Points: 90–100 gives ${c}, 70–89 gives ${d}, 60–69 gives ${e}, below 60 gives ${f} coins.`,(a,b,c,d,e,f)=>`Был(а) на уроке: ${a}, опоздал(а): ${b}. Баллы: 90–100: ${c}, 70–89: ${d}, 60–69: ${e}, ниже 60: ${f} коинов.`),
+ RX('Bu guruhning dars kunlari: (.+)\\. Tanlangan sana dars kuni emas\\.',a=>`This group has lessons on ${tr(a)}. The chosen date is not a lesson day.`,a=>`Дни уроков этой группы: ${tr(a)}. В выбранную дату урока нет.`),
+ RX('\\(ID (\\d+)\\) akkaunti butunlay o‘chadi: login-paroli, baholari, davomati va coinlari\\. Endi dasturga kira olmaydi va buni qaytarib bo‘lmaydi\\.',a=>`(ID ${a}): the account will be deleted for good, with its login, grades, attendance and coins. They will not be able to log in, and this cannot be undone.`,a=>`(ID ${a}): аккаунт будет удалён навсегда вместе с логином, оценками, посещаемостью и коинами. Войти будет нельзя, отменить это невозможно.`),
+ RX('(.+) dasturga shu bilan kiradi\\. Parol faqat hozir ko‘rinadi:',a=>`${a} logs in with this. The password is shown only now:`,a=>`${a} входит с этими данными. Пароль виден только сейчас:`),
+ RX('(.+) uchun yangi parol yaratiladi, eskisi ishlamay qoladi\\. Login:',a=>`A new password will be created for ${a}; the old one will stop working. Login:`,a=>`Для ${a} будет создан новый пароль, старый перестанет работать. Логин:`),
+ RX('(.+) uchun '+N+' coin yechiladi\\. Sovg‘ani filialdan olasiz\\.',(a,b)=>`${a} costs ${b} coins. You pick up the gift at your branch.`,(a,b)=>`${a}: спишется ${b} коинов. Подарок заберёте в филиале.`),
+ RX(', narxi '+N+' coin\\. Eski (\\d+) raqamingiz qaytarilmaydi va boshqa hech kimga berilmaydi\\.',(a,b)=>`, price ${a} coins. You will not get your old number ${b} back, and no one else will get it.`,(a,b)=>`, цена ${a} коинов. Старый номер ${b} не вернётся и никому другому не достанется.`),
+ RX(N+' coin o‘quvchiga qaytadi\\.',a=>`${a} coins go back to the student.`,a=>`${a} коинов вернутся ученику.`),
+ RX('(.+) do‘kondan olinadi\\. Oldingi xaridlar saqlanadi\\.',a=>`${a} will be removed from the shop. Past purchases are kept.`,a=>`${a} исчезнет из магазина. Прошлые покупки сохранятся.`),
+ RX('(.+) va uning davomati o‘chadi\\.',a=>`${a} and its attendance will be deleted.`,a=>`${a} и её посещаемость будут удалены.`),
+ RX('(.+)\\. O‘quvchining qarzi shunga qarab qayta hisoblanadi\\.',a=>`${tr(a)}. The student's debt will be recalculated.`,a=>`${tr(a)}. Долг ученика будет пересчитан.`)];
+function tr(s){const m=/^([\s·›]*)([\s\S]*?)([\s·›]*)$/.exec(s),x=m[2];if(!x)return s;return m[1]+tr1(x)+m[3]}
+function tr1(x){const i=L(),d=DICT[x];if(d)return d[i];
+ for(const r of RULES){const m=r[0].exec(x);if(m)return r[i+1](...m.slice(1))}
+ for(const sep of[' · ',': ',', '])if(x.includes(sep)){const p=x.split(sep),q=p.map(tr);if(q.some((y,k)=>y!==p[k]))return q.join(sep)}
+ if(x.endsWith(':')){const y=tr1(x.slice(0,-1));if(y!==x.slice(0,-1))return y+':'}
+ return x.replace(RegExp('(\\d+)-('+MR+')','g'),(_,a,b)=>a+' '+(i?RU_G:EN_M)[UZ_M.indexOf(b)]).replace(RegExp('\\b('+MR+')(?= \\d{4})','g'),b=>(i?RU_M:EN_M)[UZ_M.indexOf(b)]).replace(/so‘m/g,i?'сум':'UZS')}
+const SRC=new WeakMap(),ATT=['placeholder','aria-label','title'];
+function trOne(o,k,get,set){let r=SRC.get(o);if(!r)SRC.set(o,r={});const cur=get(),q=r[k],src=q&&q.out===cur?q.src:cur,out=PREF.lang==='uz'?src:tr(src);r[k]={src,out};if(out!==cur)set(out)}
+function trNode(n){if(n.nodeType===3){if(/\p{L}/u.test(n.nodeValue)&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode?.nodeName||''))trOne(n,'t',()=>n.nodeValue,v=>{n.nodeValue=v})}
+ else if(n.nodeType===1){for(const a of ATT)if(n.hasAttribute(a))trOne(n,a,()=>n.getAttribute(a),v=>n.setAttribute(a,v));for(const c of n.childNodes)trNode(c)}}
+new MutationObserver(ms=>{if(PREF.lang==='uz')return;for(const m of ms)if(m.type==='characterData')trNode(m.target);else for(const n of m.addedNodes)if(n.isConnected)trNode(n)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+const DARK=matchMedia('(prefers-color-scheme:dark)');
+function applyPref(){const h=document.documentElement,k=PREF.theme==='dark'||(PREF.theme==='auto'&&DARK.matches);h.dataset.theme=k?'dark':'light';document.querySelector('meta[name=theme-color]').content=k?'#1b1b30':'#ffffff';h.lang=PREF.lang;trNode(document.body);document.querySelectorAll('[data-act=pref]').forEach(b=>b.setAttribute('aria-pressed',PREF[b.dataset.id]===b.dataset.v))}
+DARK.addEventListener('change',applyPref);
+const prefHtml=()=>[['lang','Til',[['uz','O‘zbekcha'],['ru','Русский'],['en','English']]],['theme','Fon',[['auto','Avto'],['light','Kunduzgi'],['dark','Tungi']]]].map(([k,t,o])=>`<p class="plab">${t}</p><div class="tabs">${o.map(x=>`<button type="button" data-act="pref" data-id="${k}" data-v="${x[0]}" aria-pressed="${PREF[k]===x[0]}">${x[1]}</button>`).join('')}</div>`).join('');
