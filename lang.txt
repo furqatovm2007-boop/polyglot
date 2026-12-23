@@ -337,3 +337,12 @@ Bu o‘quvchi sizning filialingizda emas.|This student is not in your branch.|Э
 Bu guruh sizning filialingizda emas.|This group is not in your branch.|Эта группа не из вашего филиала.
 O‘z filialingizdagi guruhni tanlang.|Choose a group in your own branch.|Выберите группу своего филиала.
 Bu o‘qituvchi boshqa filialda ham dars beradi. Bosh adminga ayting.|This teacher also works in another branch. Contact the chief admin.|Этот учитель работает и в другом филиале. Обратитесь к главному админу.
+Boshqa filialga o‘tkazish|Move to another branch|Перевести в другой филиал
+Boshqa filialda hali guruh yo‘q.|Other branches have no groups yet.|В других филиалах пока нет групп.
+Boshqa guruhni tanlang.|Choose a different group.|Выберите другую группу.
+Guruhni tanlang.|Choose a group.|Выберите группу.
+O‘tkazish|Move|Перевести
+O‘quvchi o‘tkazildi|Student moved|Ученик переведён
+O‘tkazilgan|Moved from|Переведён из
+Coin, davomat, to‘lov va qarzi o‘zi bilan o‘tadi. O‘rtacha ball yangi guruhda noldan boshlanadi. Yangi guruh narxi keyingi oydan hisoblanadi.|Coins, attendance, payments and debt move with the student. The average starts from zero in the new group. The new group's price applies from next month.|Коины, посещаемость, платежи и долг переходят вместе с учеником. Средний балл в новой группе начинается с нуля. Цена новой группы действует со следующего месяца.
+Coin, davomat, to‘lov va qarzi o‘zi bilan o‘tadi. O‘rtacha ball yangi guruhda noldan boshlanadi. Yangi guruh narxi keyingi oydan hisoblanadi. O‘tkazgach, bu o‘quvchini yangi filial administratori boshqaradi.|Coins, attendance, payments and debt move with the student. The average starts from zero in the new group. The new group's price applies from next month. After the move, the new branch's administrator manages this student.|Коины, посещаемость, платежи и долг переходят вместе с учеником. Средний балл в новой группе начинается с нуля. Цена новой группы действует со следующего месяца. После перевода учеником управляет администратор нового филиала.

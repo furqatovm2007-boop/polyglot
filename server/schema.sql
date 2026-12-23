@@ -23,7 +23,7 @@ create table groups(id text primary key default uid(),name text not null check(n
 create index on groups(teacher_id);
 create sequence no_seq start 100001;
 create table nos(no int primary key check(no between 100000 and 999999));
-create table students(id text primary key default uid(),name text not null check(name<>''),phone text not null default '',group_id text references groups,joined date not null,active_from date not null,discount int not null default 0 check(discount between 0 and 100),active bool not null default true,no int not null unique references nos);
+create table students(id text primary key default uid(),name text not null check(name<>''),phone text not null default '',group_id text references groups,joined date not null,active_from date not null,discount int not null default 0 check(discount between 0 and 100),active bool not null default true,no int not null unique references nos,moved jsonb);
 create index on students(group_id);
 create table charges(student_id text references students on delete cascade,month text check(month ~ '^\d{4}-\d\d$'),amount int not null check(amount>=0),primary key(student_id,month));
 create table payments(id text primary key default uid(),student_id text references students on delete set null,branch_id text references branches,amount int not null check(amount>0),date date not null,method text not null,at timestamptz not null default now(),by text);
@@ -101,7 +101,7 @@ begin
    ||case when adm and polyglot.own_teacher(me,t.id) then jsonb_build_object('phone',t.phone,'login',(select login from polyglot.accounts where role='teacher' and ref=t.id)) else '{}' end),'[]') from polyglot.teachers t),
  'students',(select coalesce(jsonb_agg(jsonb_build_object('id',s.id,'name',s.name,'no',s.no,'groupId',coalesce(s.group_id,''),'active',s.active,'st',
    case when chief or s.group_id=any(gs) or(r='student' and s.id=me) then polyglot.stat(s.id,s.group_id,adm or r='student') else jsonb_build_object('all',c.a,'m',c.m) end)
-   ||case when chief or s.group_id=any(gs) or(r='student' and s.id=me) then jsonb_build_object('phone',s.phone,'joined',s.joined,'discount',s.discount,'login',ac.login) else '{}' end),'[]')
+   ||case when chief or s.group_id=any(gs) or(r='student' and s.id=me) then jsonb_build_object('phone',s.phone,'joined',s.joined,'discount',s.discount,'login',ac.login,'moved',case when adm then s.moved end) else '{}' end),'[]')
    from polyglot.students s left join polyglot.accounts ac on ac.role='student' and ac.ref=s.id
    left join lateral(select coalesce(sum(amount),0) a,coalesce(sum(amount) filter(where date>=t0),0) m from polyglot.coins where student_id=s.id) c on true
    where chief or(adm and s.group_id=any(gs)) or(s.active and(s.group_id is not null or r='teacher' or s.id=me))),
@@ -163,7 +163,7 @@ begin
   return polyglot.days(array[g.id],dt,dt)||jsonb_build_object('st',(select jsonb_object_agg(z.id,polyglot.stat(z.id,z.group_id,adm)) from polyglot.students z where z.id in(select jsonb_object_keys(d->'marks') union select k)));
  end if;
 
- if op in('saveStudent','delStudent','resetStudent','takeStudent') then
+ if op in('saveStudent','delStudent','resetStudent','takeStudent','moveStudent') then
   if i is not null then select * into s from polyglot.students where id=i for update;
    if s.id is null then perform polyglot.err('O‘quvchi topilmadi.'); end if;
    if adm and me<>'admin' and not exists(select 1 from polyglot.groups where id=s.group_id and polyglot.in_branch(me,branch_id)) then perform polyglot.err('Bu o‘quvchi sizning filialingizda emas.'); end if;
@@ -176,6 +176,11 @@ begin
    delete from polyglot.accounts where role='student' and ref=i; delete from polyglot.sessions where role='student' and ref=i; delete from polyglot.students where id=i; return null;
   end if;
   v:=nullif(d->>'groupId','');
+  if op='moveStudent' then if not adm then perform polyglot.err('Ruxsat yo‘q.'); end if;
+   select * into g from polyglot.groups where id=v; if g.id is null or g.id=s.group_id then perform polyglot.err('Boshqa guruhni tanlang.'); end if;
+   perform polyglot.ensure_charges();
+   update polyglot.students set group_id=v,active_from=case when s.group_id is null then t else active_from end,moved=jsonb_build_object('from',coalesce((select y.name||', '||b.name from polyglot.groups y join polyglot.branches b on b.id=y.branch_id where y.id=s.group_id),'Guruhsiz'),'date',t,'by',coalesce((select name from polyglot.admins where id=me),'Bosh admin')) where id=i; return null;
+  end if;
   if not adm and not exists(select 1 from polyglot.groups where id=v and teacher_id=me) then perform polyglot.err('Bu guruh sizniki emas.'); end if;
   if adm and me<>'admin' and not exists(select 1 from polyglot.groups where id=v and polyglot.in_branch(me,branch_id)) then perform polyglot.err('O‘z filialingizdagi guruhni tanlang.'); end if;
   if op='takeStudent' then update polyglot.students set group_id=v,active_from=t where id=i; return jsonb_build_object('name',s.name)||polyglot.reset_pass('student',i); end if;
