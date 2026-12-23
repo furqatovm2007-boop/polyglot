@@ -17,6 +17,8 @@ create table attempts(login text not null,at timestamptz not null default now())
 create index on attempts(login,at);
 create table branches(id text primary key default uid(),name text not null check(name<>''),address text not null default '',ord serial);
 create table teachers(id text primary key default uid(),name text not null check(name<>''),phone text not null default '');
+-- Bosh admin: accounts(role='admin',ref='admin'). Uning administratorlari shu jadvalda (ref=admins.id)
+create table admins(id text primary key default uid(),name text not null check(name<>''),phone text not null default '');
 create table groups(id text primary key default uid(),name text not null check(name<>''),course text not null,level text not null,branch_id text not null references branches,teacher_id text references teachers,days text not null check(days in('odd','even')),time text not null check(time ~ '^\d\d:\d\d$'),price int not null check(price>=0));
 create index on groups(teacher_id);
 create sequence no_seq start 100001;
@@ -87,7 +89,8 @@ declare o jsonb; st polyglot.settings; adm bool:=r='admin'; gs text[]; t0 date:=
 begin
  perform polyglot.ensure_charges(); select * into st from polyglot.settings;
  select coalesce(array_agg(id),'{}') into gs from polyglot.groups where adm or(r='teacher' and teacher_id=me);
- o:=jsonb_build_object('me',jsonb_build_object('role',r,'id',me),'rules',st.rules,'noPrices',st.nop,'demo',st.demo and adm,
+ o:=jsonb_build_object('me',jsonb_build_object('role',r,'id',me,'chief',adm and me='admin','name',(select name from polyglot.admins where adm and id=me)),'rules',st.rules,'noPrices',st.nop,'demo',st.demo and adm and me='admin',
+ 'admins',case when adm and me='admin' then(select coalesce(jsonb_agg(jsonb_build_object('id',a.id,'name',a.name,'phone',a.phone,'login',ac.login) order by a.name),'[]') from polyglot.admins a join polyglot.accounts ac on ac.role='admin' and ac.ref=a.id) else '[]' end,
  'branches',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'address',address) order by ord),'[]') from polyglot.branches),
  'groups',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'course',course,'level',level,'branchId',branch_id,'teacherId',coalesce(teacher_id,''),'days',days,'time',time)||case when adm then jsonb_build_object('price',price) else '{}' end),'[]') from polyglot.groups),
  'teachers',(select coalesce(jsonb_agg(jsonb_build_object('id',t.id,'name',t.name,'att',(select round(100.0*count(*) filter(where a.v<>'a')/nullif(count(*),0)) from polyglot.att a join polyglot.groups g on g.id=a.group_id where g.teacher_id=t.id))
@@ -163,7 +166,7 @@ begin
   elsif op<>'saveStudent' then perform polyglot.err('O‘quvchi topilmadi.'); end if;
   if op='resetStudent' then return jsonb_build_object('name',s.name)||polyglot.reset_pass('student',i); end if;
   if op='delStudent' then perform polyglot.ensure_charges();
-   insert into polyglot.deleted(no,date,grp,by,debt) values(s.no,t,coalesce((select name from polyglot.groups where id=s.group_id),'Guruhsiz'),case when adm then 'Admin' else(select name from polyglot.teachers where id=me) end,greatest(0,polyglot.debt(i)));
+   insert into polyglot.deleted(no,date,grp,by,debt) values(s.no,t,coalesce((select name from polyglot.groups where id=s.group_id),'Guruhsiz'),case when adm then coalesce((select name from polyglot.admins where id=me),'Admin') else(select name from polyglot.teachers where id=me) end,greatest(0,polyglot.debt(i)));
    update polyglot.items set stock=stock+q.c from(select item_id,count(*) c from polyglot.orders where student_id=i and status='new' group by 1)q where q.item_id=items.id;
    delete from polyglot.accounts where role='student' and ref=i; delete from polyglot.sessions where role='student' and ref=i; delete from polyglot.students where id=i; return null;
   end if;
@@ -189,7 +192,15 @@ begin
  end if;
 
  if not adm then perform polyglot.err('Ruxsat yo‘q.'); end if;
+ if me<>'admin' and op in('saveSub','delSub','rules','nop','saveBranch','delPay','clearDemo') then perform polyglot.err('Buni faqat bosh admin qila oladi.'); end if;
  case op
+ when 'saveSub' then if coalesce(trim(d->>'name'),'')='' then perform polyglot.err('Ismni yozing.'); end if;
+  if i is null then insert into polyglot.admins(name,phone) values(trim(d->>'name'),coalesce(d->>'phone','')) returning id,name into i,k; return polyglot.make_account('admin',i,k); end if;
+  update polyglot.admins set name=trim(d->>'name'),phone=coalesce(d->>'phone','') where id=i; if not found then perform polyglot.err('Administrator topilmadi.'); end if;
+  perform polyglot.set_account('admin',i,d->>'login',d->>'pass');
+  if coalesce(d->>'pass','')<>'' then return jsonb_build_object('name',trim(d->>'name'),'login',lower(trim(d->>'login')),'pass',d->>'pass'); end if;
+ when 'delSub' then delete from polyglot.admins where id=i; if not found then perform polyglot.err('Administrator topilmadi.'); end if;
+  delete from polyglot.accounts where role='admin' and ref=i; delete from polyglot.sessions where role='admin' and ref=i;
  when 'student' then return jsonb_build_object('charges',(select coalesce(jsonb_object_agg(month,amount),'{}') from polyglot.charges where student_id=i),'payments',(select coalesce(jsonb_agg(q),'[]') from(select id,amount,date,method from polyglot.payments where student_id=i order by date desc,at desc)q));
  when 'setCharges' then for k,v in select * from jsonb_each_text(d->'charges') loop update polyglot.charges set amount=v::int where student_id=i and month=k; end loop;
  when 'pay' then select * into s from polyglot.students where id=d->>'studentId'; if s.id is null then perform polyglot.err('O‘quvchini tanlang.'); end if;
@@ -213,7 +224,7 @@ begin
   update polyglot.orders set status=case op when 'give' then 'given' else 'cancelled' end where id=i; if op='cancelOrder' then update polyglot.items set stock=stock+1 where id=od.item_id; end if;
  when 'rules' then select jsonb_object_agg(q,(d->>q)::int) into x from unnest(array['p','l','5','4','3','2'])q; if exists(select 1 from jsonb_each(x) e where e.value='null' or(e.value#>>'{}')::int not between 0 and 1000) then perform polyglot.err('Raqam noto‘g‘ri.'); end if; update polyglot.settings set rules=x where one;
  when 'nop' then select jsonb_object_agg(q,(d->>q)::int) into x from unnest(array['same','stair','half','pair','triple','tail','plain'])q; if exists(select 1 from jsonb_each(x) e where e.value='null' or(e.value#>>'{}')::int<1) then perform polyglot.err('Narx noto‘g‘ri.'); end if; update polyglot.settings set nop=x where one;
- when 'saveAdmin' then perform polyglot.set_account('admin','admin',d->>'login',d->>'pass');
+ when 'saveAdmin' then perform polyglot.set_account('admin',me,d->>'login',d->>'pass');
  when 'clearDemo' then if not(select demo from polyglot.settings) then perform polyglot.err('Baza allaqachon ishchi holatda.'); end if;
   delete from polyglot.accounts where role<>'admin'; delete from polyglot.sessions where role<>'admin'; delete from polyglot.payments where true; delete from polyglot.students where true; delete from polyglot.groups where true; delete from polyglot.teachers where true; delete from polyglot.items where true; delete from polyglot.deleted where true; delete from polyglot.nos where true; alter sequence polyglot.no_seq restart; update polyglot.settings set demo=false where one;
  else perform polyglot.err('Noma’lum amal.'); end case;

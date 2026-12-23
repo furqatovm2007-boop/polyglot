@@ -41,6 +41,7 @@ const RULES=[
  RX(', narxi '+N+' coin\\. Eski (\\d+) raqamingiz qaytarilmaydi va boshqa hech kimga berilmaydi\\.',(a,b)=>`, price ${a} coins. You will not get your old number ${b} back, and no one else will get it.`,(a,b)=>`, цена ${a} коинов. Старый номер ${b} не вернётся и никому другому не достанется.`),
  RX(N+' coin o‘quvchiga qaytadi\\.',a=>`${a} coins go back to the student.`,a=>`${a} коинов вернутся ученику.`),
  RX('(.+) do‘kondan olinadi\\. Oldingi xaridlar saqlanadi\\.',a=>`${a} will be removed from the shop. Past purchases are kept.`,a=>`${a} исчезнет из магазина. Прошлые покупки сохранятся.`),
+ RX('(.+) endi dasturga kira olmaydi\\. U kiritgan ma’lumotlar qoladi\\.',a=>`${a} will no longer be able to log in. The data they entered stays.`,a=>`${a} больше не сможет войти. Внесённые данные останутся.`),
  RX('(.+) va uning davomati o‘chadi\\.',a=>`${a} and its attendance will be deleted.`,a=>`${a} и её посещаемость будут удалены.`),
  RX('(.+)\\. O‘quvchining qarzi shunga qarab qayta hisoblanadi\\.',a=>`${tr(a)}. The student's debt will be recalculated.`,a=>`${tr(a)}. Долг ученика будет пересчитан.`)];
 function tr(s){const m=/^([\s·›]*)([\s\S]*?)([\s·›]*)$/.exec(s),x=m[2];if(!x)return s;return m[1]+tr1(x)+m[3]}

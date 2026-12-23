@@ -34,7 +34,7 @@ Barcha filiallarda|All branches|Во всех филиалах
 Guruhda|In group|В группе
 Filialda|In branch|В филиале
 Barcha guruhlar|All groups|Все группы
-Barcha namuna o‘quvchi, o‘qituvchi, guruh, to‘lov, baho va sovg‘alar o‘chadi. Filiallar va admin paroli qoladi. Bu faqat bir marta qilinadi.|All sample students, teachers, groups, payments, grades and gifts will be deleted. Branches and the admin password stay. This can be done only once.|Все образцы учеников, учителей, групп, платежей, оценок и подарков будут удалены. Филиалы и пароль администратора останутся. Это делается только один раз.
+Barcha namuna o‘quvchi, o‘qituvchi, guruh, to‘lov, baho va sovg‘alar o‘chadi. Filiallar, adminlar va ularning parollari qoladi. Bu faqat bir marta qilinadi.|All sample students, teachers, groups, payments, grades and gifts will be deleted. Branches, admins and their passwords stay. This can be done only once.|Все образцы учеников, учителей, групп, платежей, оценок и подарков будут удалены. Филиалы, администраторы и их пароли останутся. Это делается только один раз.
 Baza allaqachon ishchi holatda.|The database is already in working mode.|База уже в рабочем режиме.
 Baza bo‘sh. Avval o‘qituvchi va guruh qo‘shing.|The database is empty. Add a teacher and a group first.|База пуста. Сначала добавьте учителя и группу.
 Bekor|Cancel|Отменить
@@ -319,3 +319,14 @@ Avto|Auto|Авто
 Kunduzgi|Light|Светлый
 Tungi|Dark|Тёмный
 Ustoz|Teacher|Учитель
+Administratorlar|Administrators|Администраторы
+O‘quvchi, to‘lov, guruh va o‘qituvchilar bilan ishlaydi. ID narxlari, coin qoidalari, filiallar va to‘lovni o‘chirish faqat bosh adminda.|They work with students, payments, groups and teachers. Only the chief admin can change ID prices, coin rules and branches, or delete payments.|Работают с учениками, оплатой, группами и учителями. Цены ID, правила коинов, филиалы и удаление платежей доступны только главному администратору.
+Hali administrator yo‘q.|No administrators yet.|Администраторов пока нет.
+Administrator qo‘shish|Add administrator|Добавить администратора
+Yangi administrator|New administrator|Новый администратор
+Administratorni tahrirlash|Edit administrator|Изменить администратора
+Administratorni o‘chirish|Delete administrator|Удалить администратора
+Administrator qo‘shildi|Administrator added|Администратор добавлен
+Administrator topilmadi.|Administrator not found.|Администратор не найден.
+Buni faqat bosh admin qila oladi.|Only the chief admin can do this.|Это может сделать только главный администратор.
+Mening parolim|My password|Мой пароль
