@@ -346,3 +346,18 @@ O‘quvchi o‘tkazildi|Student moved|Ученик переведён
 O‘tkazilgan|Moved from|Переведён из
 Coin, davomat, to‘lov va qarzi o‘zi bilan o‘tadi. O‘rtacha ball yangi guruhda noldan boshlanadi. Yangi guruh narxi keyingi oydan hisoblanadi.|Coins, attendance, payments and debt move with the student. The average starts from zero in the new group. The new group's price applies from next month.|Коины, посещаемость, платежи и долг переходят вместе с учеником. Средний балл в новой группе начинается с нуля. Цена новой группы действует со следующего месяца.
 Coin, davomat, to‘lov va qarzi o‘zi bilan o‘tadi. O‘rtacha ball yangi guruhda noldan boshlanadi. Yangi guruh narxi keyingi oydan hisoblanadi. O‘tkazgach, bu o‘quvchini yangi filial administratori boshqaradi.|Coins, attendance, payments and debt move with the student. The average starts from zero in the new group. The new group's price applies from next month. After the move, the new branch's administrator manages this student.|Коины, посещаемость, платежи и долг переходят вместе с учеником. Средний балл в новой группе начинается с нуля. Цена новой группы действует со следующего месяца. После перевода учеником управляет администратор нового филиала.
+Sinovda|On trial|На пробном
+Sinov darsi|Trial lesson|Пробный урок
+Sinov darslari|Trial lessons|Пробные уроки
+Shu oy keldi|Came this month|Пришли в этом месяце
+Qabul qilindi|Enrolled|Зачислены
+Hozir sinovda hech kim yo‘q.|No one is on trial now.|Сейчас на пробном никого нет.
+Hali qarz yozilmaydi.|No fee is charged yet.|Оплата пока не начисляется.
+Sinov darsi: qabul qilinmaguncha qarz yozilmaydi.|Trial lesson: no fee is charged until the student is enrolled.|Пробный урок: оплата не начисляется до зачисления.
+O‘qishga qabul qilish|Enroll|Зачислить
+O‘quvchi qabul qilindi|Student enrolled|Ученик зачислен
+Bu o‘quvchi allaqachon qabul qilingan.|This student is already enrolled.|Этот ученик уже зачислен.
+Ota-ona telefoni|Parent's phone|Телефон родителей
+Ota-onasi|Parent|Родители
+Ota-ona raqamini to‘liq yozing yoki bo‘sh qoldiring.|Enter the parent's full number or leave it empty.|Введите номер родителей полностью или оставьте пустым.
+Izoh (faqat adminlar ko‘radi)|Note (only admins see it)|Заметка (видят только админы)
