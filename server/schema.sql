@@ -173,6 +173,7 @@ begin
   if coalesce(trim(d->>'name'),'')='' then perform polyglot.err('Ismni yozing.'); end if;
   if i is null then dt:=case when adm then coalesce((d->>'joined')::date,t) else t end;
    insert into polyglot.students(name,phone,group_id,joined,active_from,discount,no) values(trim(d->>'name'),coalesce(d->>'phone',''),v,dt,dt,case when adm then coalesce((d->>'discount')::int,0) else 0 end,polyglot.new_no()) returning id,name into i,k;
+   if adm and v is not null and d ? 'first' and dt<=t then insert into polyglot.charges values(i,to_char(dt,'YYYY-MM'),(d->>'first')::int); end if;
    return polyglot.make_account('student',i,k);
   end if;
   perform polyglot.ensure_charges();
