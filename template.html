@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Polyglot boshqaruv</title>
+<style>
+:root{--navy:#1f1f9c;--navy-d:#17177a;--tint:#ececfa;--orange:#ec901d;--otint:#fdf0dd;--otext:#8a4b00;--bg:#f5f5fb;--ink:#1b1b33;--mute:#5d5d78;--line:#e0e0ee;--red:#b3261e;--rtint:#fbe9e7;--green:#17693f;--gtint:#e3f3ea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Nunito Sans",Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:8px 16px}
+header .logo{height:42px;display:block}
+header select{margin-left:auto;max-width:46vw;width:220px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-width:0;border:0;background:none;padding:7px 1px;font-size:11.5px;color:var(--mute);min-height:56px}
+nav svg{width:22px;height:22px;display:block;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current]{color:var(--navy);font-weight:700}
+main{padding:18px 16px 100px;max-width:1080px;margin:auto}
+h1{font-size:25px;margin:0;letter-spacing:-.01em}h2{font-size:18px;margin:0 0 8px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 15px;min-height:44px;font-weight:600}
+.btn:hover{border-color:var(--navy)}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}.btn.pri:hover{background:var(--navy-d)}
+.btn.danger{color:var(--red)}
+.row-btns{display:flex;flex-wrap:wrap;gap:8px}
+input,select{border:1px solid #b9b9d0;border-radius:10px;padding:9px 11px;background:#fff;min-height:44px;width:100%}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.tools .wide{grid-column:1/-1}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:22px;overflow:hidden}
+.stats div{padding:12px 12px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);margin:0 -1px -1px 0}
+.stats span{display:block;color:var(--mute);font-size:14px}.stats b{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+section{margin-bottom:24px}
+.list{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;border-bottom:1px solid var(--line);padding:11px 14px;min-height:60px}
+.item:last-child{border-bottom:0}button.item:hover{background:var(--tint)}
+.item>.g:not(.tag){flex:1;min-width:0}.item b,.item small{display:block;overflow-wrap:anywhere}.item small{color:var(--mute);font-size:14px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700;text-align:right}
+.debt{color:var(--red)}.ok{color:var(--green)}
+.tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700;background:var(--tint);color:var(--navy);white-space:nowrap}
+.tag.o{background:var(--otint);color:var(--otext)}.tag.g{background:var(--gtint);color:var(--green)}
+.empty{padding:26px 16px;text-align:center;color:var(--mute)}
+.note{background:var(--otint);color:var(--otext);border-radius:12px;padding:11px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.att{display:flex;gap:6px}.att button{width:44px;height:44px;border-radius:10px;border:1px solid #b9b9d0;background:#fff;font-weight:700}
+.att .p[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.att .l[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:#1b1b33}
+.att .a[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+dialog{border:0;border-radius:18px;padding:20px;width:min(480px,calc(100vw - 24px));max-height:88vh;overflow:auto;color:var(--ink)}
+dialog::backdrop{background:#12123c8c}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}label input,label select{margin-top:4px;font-weight:400;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+.err{color:var(--red);min-height:1.4em;font-size:14px;margin:4px 0 0}
+.chg{display:flex;align-items:center;gap:10px;margin:6px 0}.chg span{flex:1}.chg input{width:150px;text-align:right}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.on{opacity:1}
+@media(min-width:860px){
+ header{padding:10px 24px}header .logo{height:48px}
+ nav{top:69px;right:auto;width:210px;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:16px 12px;gap:4px}
+ nav button{flex:none;display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 12px;font-size:16px;border-radius:10px;text-align:left}
+ nav button[aria-current]{background:var(--tint)}nav svg{margin:0}
+ main{margin-left:210px;padding:28px 32px 60px}
+ .stats{grid-template-columns:repeat(4,1fr)}.stats b{font-size:24px}
+ .tools{grid-template-columns:2fr 1fr 1fr}.tools .wide{grid-column:auto}
+ .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}#toast{bottom:24px}
+}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.only-m{}.coin{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.coin::before{content:"";display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--orange);box-shadow:inset 0 0 0 .13em #fff8,0 0 0 1px #b96a08;margin-right:.4em;vertical-align:-.06em}
+.hero{background:var(--navy);color:#fff;border-radius:18px;padding:20px;margin-bottom:22px}.hero .coin{font-size:42px;line-height:1.1;display:block}.hero p{margin:0}.hero .ranks{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:14px}.hero .ranks b{display:block;font-size:21px}
+.tabs{display:flex;gap:4px;background:#e6e6f4;border-radius:12px;padding:4px;margin-bottom:12px}.tabs button{flex:1;border:0;background:none;border-radius:9px;min-height:44px;font-weight:600;padding:6px 4px}.tabs button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.pos{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--tint);color:var(--navy);font-variant-numeric:tabular-nums}.pos.p1{background:var(--orange);color:#1b1b33}.pos.p2{background:#cfcfe0;color:#1b1b33}.pos.p3{background:#e3b98a;color:#1b1b33}
+.item.me{background:var(--otint)}.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}.good{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px}.good .em{font-size:38px;line-height:1.2}.good small{color:var(--mute)}.good .btn{margin-top:auto}.btn:disabled{opacity:.5;cursor:not-allowed}
+.login{max-width:440px;margin:4vh auto}.login .list{margin:16px 0}.sel{border:2px solid var(--navy)}
+header .who{margin-left:auto;text-align:right;font-size:14px;line-height:1.25;min-width:0;overflow-wrap:anywhere}header .out{padding:8px 12px}header select+.out{margin-left:0}.quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+body.nologin nav{display:none}body.nologin main{margin:auto}
+[hidden]{display:none!important}@media(max-width:859px){nav .only-d{display:none}header{gap:8px;padding:8px 12px}header .logo{height:34px;flex:none}header select{width:auto;flex:1;min-width:0;max-width:none}header .out{flex:none}}
+@media(min-width:860px){nav .only-m{display:none!important}}
+.id{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.03em}.id.vip{background:var(--orange);color:#1b1b33;border-radius:6px;padding:1px 7px}
+.hero .idline{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff40;margin-top:16px;padding-top:14px}.hero .id{font-size:20px}.hero .btn{color:var(--ink)}
+.nos{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;margin:12px 0}.no{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;text-align:left;min-height:70px}.no:hover{border-color:var(--navy)}.no b{display:block;font-size:22px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.payo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}.payo button{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;min-height:78px;text-align:left;color:var(--ink);cursor:not-allowed}.payo b{display:block;font-size:19px;margin-bottom:4px}
+.att .gr[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}@media(max-width:400px){.att.four{gap:4px}.att.four button{width:40px}}
+.gin{width:76px;text-align:center;font-weight:700;padding:9px 4px}.gbox{display:flex;align-items:center;gap:8px}.tag.r{background:var(--rtint);color:var(--red)}
+.cred{background:var(--tint);border-radius:12px;padding:14px;margin:10px 0;font-size:18px;overflow-wrap:anywhere}.cred b{font-variant-numeric:tabular-nums;user-select:all}
+.scale{border-collapse:collapse;margin:6px 0 12px}.scale td,.scale th{padding:5px 22px 5px 0;text-align:left;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+/* Ochilish animatsiyasi: aylanib kichrayadi, "bang", yonga siljiydi, yozuv chiqadi */
+#splash{--u:min(104px,21vw);position:fixed;inset:0;z-index:50;background:#fff;display:grid;place-items:center;overflow:hidden;animation:sp-out .35s ease-in 3.35s forwards}
+.sp-row{display:flex;align-items:flex-start;animation:sp-slide .7s cubic-bezier(.6,0,.2,1) 2s both}
+.sp-clip{overflow:hidden;margin-left:calc(var(--u)*-.42);padding-left:calc(var(--u)*.637)}
+.sp-move{position:relative;z-index:1;perspective:1400px;animation:sp-in .3s both}
+@keyframes sp-in{from{opacity:0}}
+.sp-icon{position:relative;width:calc(var(--u)*.839);height:var(--u);transform-style:preserve-3d;animation:sp-spin 1.45s cubic-bezier(.45,.1,.75,.75) both,sp-bang .42s ease-out 1.45s}
+.sp-face{position:absolute;left:0;top:0;width:300%;height:300%;transform:scale(.33333);transform-origin:0 0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.sp-back{transform:translateX(calc(var(--u)*.4195)) rotateY(180deg) translateX(calc(var(--u)*-.4195)) scale(.33333)}
+.sp-text{display:block;height:var(--u);width:calc(var(--u)*2.966);animation:sp-reveal .7s cubic-bezier(.6,0,.2,1) 2s both}
+.sp-ring{position:absolute;left:50%;top:50%;width:var(--u);height:var(--u);margin:calc(var(--u)/-2);border-radius:50%;border:5px solid var(--orange);opacity:0;animation:sp-ring .55s ease-out 1.45s}
+.sp-ring+.sp-ring{border-color:var(--navy);border-width:3px;animation-delay:1.53s}
+@keyframes sp-spin{from{transform:scale(6) rotateY(-1080deg)}to{transform:scale(1) rotateY(0deg)}}
+@keyframes sp-bang{0%{transform:scale(.78)}40%{transform:scale(1.16)}70%{transform:scale(.96)}to{transform:none}}
+@keyframes sp-ring{from{transform:scale(.6);opacity:.9}to{transform:scale(3.2);opacity:0}}
+@keyframes sp-slide{from{transform:translateX(calc(var(--u)*1.5915))}to{transform:none}}
+@keyframes sp-reveal{from{transform:translateX(calc(var(--u)*-3.62))}to{transform:none}}
+@keyframes sp-out{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash,#splash *{animation:none}#splash{animation:sp-out .3s linear .9s forwards}}
+body.busy::after{content:"";position:fixed;top:0;left:0;height:3px;width:40%;background:var(--orange);z-index:60;animation:bz 1s linear infinite}@keyframes bz{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+</style></head><body>
+<div id="splash" aria-hidden="true"><div class="sp-row"><div class="sp-move"><i class="sp-ring"></i><i class="sp-ring"></i><div class="sp-icon">@@LOGO_ICON@@@@LOGO_BACK@@</div></div><div class="sp-clip">@@LOGO_TEXT@@</div></div></div>
+<header>@@LOGO_FULL@@<select id="branch" aria-label="Filial"></select><span class="who" id="who"></span><button class="btn out" id="out" data-act="logout">Chiqish</button></header>
+<nav id="nav" aria-label="Bo‘limlar"></nav><main id="main"></main><dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script>
+'use strict';
+{const s=document.getElementById('splash'),end=()=>s.remove();s.addEventListener('animationend',e=>{if(e.target===s)end()});s.addEventListener('click',end);document.addEventListener('keydown',end,{once:true});setTimeout(end,4600)}
+const API=@@API@@,KEY='polyglot-online',$=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const today=()=>iso(new Date()),curM=()=>today().slice(0,7);
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const MON=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
+const mName=m=>MON[+m.slice(5)-1]+' '+m.slice(0,4),dName=s=>+s.slice(8)+'-'+MON[+s.slice(5,7)-1];
+const nextM=m=>{let[y,k]=m.split('-').map(Number);k++;if(k>12){k=1;y++}return y+'-'+p2(k)};
+const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0'),sum=n=>fmt(n)+'\u00a0so‘m';
+const toNum=v=>{const t=String(v).replace(/[\s\u00a0]/g,'');return /^\d+$/.test(t)?+t:NaN};
+let idc=0;const uid=()=>Date.now().toString(36)+(idc++).toString(36)+Math.random().toString(36).slice(2,6);
+const DAYS={odd:'Du-Chor-Jum',even:'Sesh-Pay-Shan'},isDay=(g,s)=>(g.days==='odd'?[1,3,5]:[2,4,6]).includes(pd(s).getDay());
+const COURSES=['General English','IELTS','TOEFL'],LEVELS=['A1','A2','B1','B2','C1'];
+
+const TIERS=[['same','Hammasi bir xil'],['stair','Ketma-ket'],['half','Uchtadan bir xil'],['pair','Juft takror'],['triple','Uchlik takror'],['tail','Oxiri uchta bir xil'],['plain','Oddiy raqam']];
+function tier(n){const s=String(n);if(/^(\d)\1{5}$/.test(s))return'same';if('0123456789'.includes(s)||'9876543210'.includes(s))return'stair';if(/^(\d)\1\1(\d)\2\2$/.test(s))return'half';if(/^(\d\d)\1\1$/.test(s))return'pair';if(/^(\d{3})\1$/.test(s))return'triple';if(/(\d)\1\1$/.test(s))return'tail';return'plain'}
+const PASS=60;
+const five=v=>v>=90?5:v>=70?4:v>=60?3:2;
+function grp(id,d=db){return d.groups.find(g=>g.id===id)}
+const seen=new Set();let db=null,token=null,busy=0;try{token=localStorage.getItem(KEY)}catch(e){}
+class Out extends Error{}
+async function rpc(fn,body){let r,j;busy++;document.body.classList.add('busy');try{r=await fetch(API.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'content-type':'application/json',...(API.key?{apikey:API.key}:{})},body:JSON.stringify(body)});j=await r.json()}catch(e){throw Error('Internet yoki server bilan aloqa yo‘q. Qayta urinib ko‘ring.')}finally{if(!--busy)document.body.classList.remove('busy')}
+ if(!r.ok)throw Error(j.code==='P0001'?j.message:'Serverda xatolik. Qayta urinib ko‘ring.');return j}
+let fresh=0;function setState(s){db=s;me=s.me;fresh=Date.now();seen.clear()}
+const typing=()=>$('#dlg').open||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||'');
+function refresh(age){if(token&&db&&!busy&&!typing()&&Date.now()-fresh>age)api('state').then(()=>{if(!typing()){render();loadDay()}}).catch(()=>{})}
+function drop(){token=null;me=null;db=null;try{localStorage.removeItem(KEY)}catch(e){}if($('#dlg').open)$('#dlg').close();go('login')}
+async function api(op,data={}){const j=await rpc('polyglot_api',{p_token:token,p_op:op,p_data:data});if(j.error==='SESSION'){drop();toast('Qaytadan kiring');throw new Out('Qaytadan kiring')}if(j.state)setState(j.state);return j.result}
+const stu=id=>db.students.find(s=>s.id===id),day=k=>{const[g,d]=k.split('|');return{groupId:g,date:d}};
+function merge(k,r){if(!db||!r)return;if(r.att[k])db.att[k]=r.att[k];else delete db.att[k];if(r.grades[k])db.grades[k]=r.grades[k];else delete db.grades[k];for(const i in r.st||{}){const s=stu(i);if(s)s.st=r.st[i]}}
+async function need(g,d){if(!g||d>=iso(new Date(Date.now()-13*864e5))||seen.has(g+'|'+d))return;const r=await api('day',{groupId:g,date:d});seen.add(g+'|'+d);merge(g+'|'+d,r);return true}
+const loadDay=()=>(page==='attendance'?need(aGroup,aDate):page==='grades'?need(cGroup,gDate):Promise.resolve()).then(x=>{if(x)render()}).catch(e=>{if(db)toast(e.message)});
+let me=null;
+let rTab='s',rScope='',rPer='m',cGroup='',gDate=today(),shopTab='g',noTier='same',noPage=0,noq='';let page='home',fBranch='',q='',fGroup='',fState='active',aGroup='',aDate=today();
+
+const debt=id=>stu(id)?.st?.debt||0;
+const bName=id=>db.branches.find(b=>b.id===id)?.name||'—';
+const isT=()=>me?.role==='teacher',isS=()=>me?.role==='student';
+const groupsIn=()=>db.groups.filter(g=>isT()?g.teacherId===me.id:!fBranch||g.branchId===fBranch).sort((a,b)=>a.name.localeCompare(b.name));
+const studsIn=()=>db.students.filter(s=>isT()?grp(s.groupId)?.teacherId===me.id:!fBranch||grp(s.groupId)?.branchId===fBranch).sort((a,b)=>a.name.localeCompare(b.name));
+const members=id=>db.students.filter(s=>s.groupId===id&&s.active).sort((a,b)=>a.name.localeCompare(b.name));
+const bal=x=>x>0?`<span class="num debt">${sum(x)}</span>`:x<0?`<span class="num ok">+${sum(-x)}</span>`:'<span class="tag g">To‘langan</span>';
+const tName=g=>db.teachers.find(t=>t.id===g?.teacherId)?.name||'Ustoz tayinlanmagan';
+const st1=()=>db.students.find(s=>s.id===me.id);
+const earned=(id,per)=>stu(id)?.st?.[per==='m'?'m':'all']||0,balance=id=>stu(id)?.st?.bal||0;
+const idTag=s=>`<span class="id${tier(s.no)==='plain'?'':' vip'}">${s.no}</span>`;
+const avgN=id=>stu(id)?.st?.avg??null;
+const avg=id=>{const v=avgN(id);return v===null?'—':(Math.floor(v*10+1e-9)/10).toString().replace('.',',')+' ball ('+five(v)+' baho)'};
+const examTag=id=>{const v=avgN(id);return v===null?'<span class="tag">Hali baho yo‘q</span>':v>=PASS?'<span class="tag g">Imtihonga kiradi</span>':'<span class="tag r">Imtihonga kirmaydi</span>'};
+const gTag=v=>v===undefined?'':`<span class="tag ${v>=70?'g':v>=PASS?'o':'r'}">${five(v)} baho</span>`;
+const rulesText=()=>`Darsga keldi: ${db.rules.p}, kechikdi: ${db.rules.l}. Ball: 90–100 uchun ${db.rules[5]}, 70–89 uchun ${db.rules[4]}, 60–69 uchun ${db.rules[3]}, 60 dan past uchun ${db.rules[2]} coin.`;
+function noList(k){const a=[],u=new Set(db.usedNos),add=n=>{if(n>=100000&&n<=999999&&tier(n)===k&&!u.has(n))a.push(n)};
+ if(k==='same')for(let i=1;i<10;i++)add(i*111111);else if(k==='stair')for(let i=0;i<5;i++){add(+'0123456789'.slice(i,i+6));add(+'9876543210'.slice(i,i+6))}
+ else if(k==='half')for(let i=1;i<10;i++)for(let j=0;j<10;j++)add(i*111000+j*111);else if(k==='pair')for(let i=10;i<100;i++)add(i*10101);
+ else if(k==='triple')for(let i=100;i<1000;i++)add(i*1001);else for(let i=100;i<1000;i++)for(let j=0;j<10;j++)add(i*1000+j*111);return a}
+const coin=n=>`<span class="coin">${fmt(n)}</span>`;
+function ranked(a){a.sort((x,y)=>y.v-x.v||x.name.localeCompare(y.name));a.forEach((x,i)=>x.pos=i&&a[i-1].v===x.v?a[i-1].pos:i+1);return a}
+function rankS(scope,per){return ranked(db.students.filter(s=>{const g=grp(s.groupId);return s.active&&g&&(scope==='all'||scope==='g:'+g.id||scope==='b:'+g.branchId)}).map(s=>({id:s.id,name:s.name,no:s,sub:gInfo(grp(s.groupId)),v:earned(s.id,per)})))}
+function rankT(){return ranked(db.teachers.map(x=>{const gs=db.groups.filter(g=>g.teacherId===x.id),ids=new Set(gs.map(g=>g.id));return{id:x.id,name:x.name,v:db.students.filter(s=>s.active&&ids.has(s.groupId)).length,sub:gs.length+' guruh'+(x.att==null?'':', davomat '+x.att+'%')}}))}
+function rankB(per){const a=rankS('all',per);return ranked(db.branches.map(b=>{const x=a.filter(y=>grp(y.no.groupId).branchId===b.id);return{id:b.id,name:b.name,n:x.length,v:x.length?Math.round(x.reduce((q,y)=>q+y.v,0)/x.length):0,sub:x.length+' o‘quvchi'}}).filter(x=>x.n))}
+const rRow=(x,val,mine)=>`<div class="item${mine?' me':''}"><span class="pos p${x.pos}">${x.pos}</span><span class="g"><b>${esc(x.name)}${mine?' (siz)':''}</b><small>${x.no?idTag(x.no)+' · ':''}${esc(x.sub)}</small></span>${val}</div>`;
+const coinRow=c=>`<div class="item"><span class="g"><b>${esc(c.reason)}</b><small>${dName(c.date)}</small></span>${coin(c.amount)}</div>`;
+const OST={new:['Tayyorlanmoqda','o'],given:['Berildi','g'],cancelled:['Bekor qilindi','']};
+function nextLesson(g){if(!g)return'Guruh yo‘q';const n=new Date();for(let k=0;k<8;k++){const d=iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()+k));if(isDay(g,d)&&(k||g.time>p2(n.getHours())+':'+p2(n.getMinutes())))return(k===0?'Bugun':k===1?'Ertaga':dName(d))+', '+g.time}return''}
+const opt=(a,v)=>a.map(([k,t])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
+const list=(a,e)=>`<div class="list">${a.join('')||`<div class="empty">${e}</div>`}</div>`;
+const gInfo=g=>g?`${g.name}, ${bName(g.branchId)}`:'Guruhsiz';
+const sRow=s=>`<button class="item" data-act="student" data-id="${s.id}"><span class="g"><b>${esc(s.name)}</b><small>${idTag(s)} · ${esc(gInfo(grp(s.groupId)))}${s.active?'':' · ketgan'}</small></span>${bal(debt(s.id))}</button>`;
+const pRow=p=>`<div class="item"><span class="g"><b>${esc(db.students.find(s=>s.id===p.studentId)?.name||'O‘chirilgan')}</b><small>${dName(p.date)} · ${esc(p.method)} · ${esc(bName(p.branchId))}</small></span><span class="num">${sum(p.amount)}</span><button class="btn danger" data-act="delpay" data-id="${p.id}" aria-label="To‘lovni o‘chirish">✕</button></div>`;
+
+const wait=async(p,ok)=>{try{const r=await p;render();if(ok)toast(ok);return r}catch(e){if(!(e instanceof Out)){toast(e.message);if(db)render()}}};
+const V={
+login(){ return `<div class="login"><h1>Kirish</h1><p>Login va parolni o‘quvchiga ustozi, o‘qituvchiga admin beradi.</p><label>Login<input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Parol<input id="lp" type="password" autocomplete="current-password"></label><p class="err" id="lerr" role="alert"></p>
+ <button class="btn pri" data-act="login" style="width:100%">Kirish</button></div>`},
+shome(){const s=st1(),g=grp(s.groupId),x=debt(s.id),pos=q=>{const a=rankS(q,'m'),i=a.find(y=>y.id===s.id);return i?`${i.pos}-o‘rin <small>/ ${a.length}</small>`:'—'},rec=Object.keys(db.att).filter(k=>db.att[k][s.id]).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])),{n,pr}=s.st;
+ return `<div class="top"><h1>Salom, ${esc(s.name.split(' ')[0])}!</h1></div><div class="hero"><p>Coinlaringiz</p>${coin(balance(s.id))}${g?`<div class="ranks"><span>Guruhda<b>${pos('g:'+g.id)}</b></span><span>Filialda<b>${pos('b:'+g.branchId)}</b></span><span>Barcha filiallarda<b>${pos('all')}</b></span></div>`:''}<div class="idline"><span>ID raqamingiz<br>${idTag(s)}</span><button class="btn" data-act="gonos">Chiroyli raqam olish</button></div></div>
+ <section><div class="list"><div class="item"><span class="g"><b>Keyingi dars</b><small>${esc(g?g.name+', '+tName(g):'')}</small></span><span>${nextLesson(g)}</span></div><button class="item" data-act="nav" data-id="spay"><span class="g"><b>${x>0?'To‘lov qarzi':'To‘lov'}</b></span>${bal(x)}</button><div class="item"><span class="g"><b>Davomat</b><small>${pr} / ${n} dars</small></span><span class="num">${n?Math.round(pr/n*100)+'%':'—'}</span></div><div class="item"><span class="g"><b>O‘rtacha ball</b><small>Imtihonga kirish uchun kamida ${PASS} ball</small></span><span class="num">${avg(s.id)}<br>${examTag(s.id)}</span></div></div></section>
+ <div class="cols"><section><h2>Coin tarixi</h2><p>${rulesText()}</p>${list(db.coins.filter(c=>c.studentId===s.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(c=>coinRow(c)),'Darsga keling va birinchi coinlarni oling.')}</section>
+ <section><h2>Oxirgi darslar</h2>${list(rec.slice(0,8).map(k=>{const v=db.att[k][s.id];return `<div class="item"><span class="g"><b>${dName(k.split('|')[1])}</b></span><span class="tag ${v==='p'?'g':'o'}">${{p:'Keldi',l:'Kechikdi',a:'Kelmadi'}[v]}</span>${db.grades[k]?.[s.id]===undefined?'':`<span class="num">${db.grades[k][s.id]} ball</span>`}</div>`}),'Hali davomat yo‘q.')}</section></div>`},
+spay(){const s=st1(),c=db.charges[s.id]||{},ps=db.payments.filter(p=>p.studentId===s.id).sort((a,b)=>b.date.localeCompare(a.date));
+ return `<div class="top"><h1>To‘lovlarim</h1>${bal(debt(s.id))}</div><h2>Onlayn to‘lash</h2><div class="payo">${['Click','Payme'].map(x=>`<button disabled><b>${x}</b><span class="tag o">Tez orada</span></button>`).join('')}</div><div class="cols"><section><h2>Oylik hisob</h2>${list(Object.keys(c).sort().reverse().map(m=>`<div class="item"><span class="g"><b>${mName(m)}</b></span><span class="num">${sum(c[m])}</span></div>`),'Hali hisob yo‘q.')}</section><section><h2>To‘langan</h2>${list(ps.map(p=>`<div class="item"><span class="g"><b>${dName(p.date)} ${p.date.slice(0,4)}</b><small>${esc(p.method)}</small></span><span class="num">${sum(p.amount)}</span></div>`),'Hali to‘lov yo‘q.')}</section></div>`},
+shop(){const b=isS()?balance(me.id):0,os=db.orders.filter(o=>!isS()||o.studentId===me.id).sort((x,y)=>(y.status==='new')-(x.status==='new')||y.date.localeCompare(x.date));
+ return `<div class="top"><h1>Do‘kon</h1>${isS()?coin(b):shopTab==='no'?'':'<button class="btn pri" data-act="edititem">Sovg‘a qo‘shish</button>'}</div><div class="tabs">${[['g','Sovg‘alar'],['no','ID raqamlar']].map(x=>`<button data-act="stab" data-id="${x[0]}" aria-pressed="${shopTab===x[0]}">${x[1]}</button>`).join('')}</div>${shopTab==='no'?V.nos():db.shop.length?`<div class="shop">${[...db.shop].sort((x,y)=>x.price-y.price).map(i=>`<div class="good"><span class="em" aria-hidden="true">${esc(i.emoji||'🎁')}</span><b>${esc(i.name)}</b>${coin(i.price)}<small>${i.stock?i.stock+' dona bor':'Tugagan'}</small>${isS()?`<button class="btn pri" data-act="buy" data-id="${i.id}"${!i.stock||b<i.price?' disabled':''}>${!i.stock?'Tugagan':b<i.price?fmt(i.price-b)+' yetmaydi':'Sotib olish'}</button>`:`<button class="btn" data-act="edititem" data-id="${i.id}">Tahrirlash</button>`}</div>`).join('')}</div>`:list([],'Do‘konda hali sovg‘a yo‘q.')}
+ <section><h2>${isS()?'Xaridlarim':'Buyurtmalar'}</h2>${list(os.map(o=>`<div class="item" style="flex-wrap:wrap"><span class="g"><b>${esc(o.name)}</b><small>${isS()?'':esc(db.students.find(s=>s.id===o.studentId)?.name||'')+' · '+esc(gInfo(grp(db.students.find(s=>s.id===o.studentId)?.groupId)))+' · '}${dName(o.date)}</small></span>${coin(o.price)}${!isS()&&o.status==='new'?`<span class="row-btns"><button class="btn pri" data-act="give" data-id="${o.id}">Berildi</button><button class="btn danger" data-act="cancelorder" data-id="${o.id}">Bekor</button></span>`:`<span class="tag ${OST[o.status][1]}">${OST[o.status][0]}</span>`}</div>`),'Hali xarid yo‘q.')}</section>`},
+nos(){if(!isS())return `<p>O‘quvchilar bu raqamlarni coinga sotib oladi. Har bir raqam faqat bir marta beriladi.</p>${list(TIERS.map(x=>`<div class="item"><span class="g"><b>${x[1]}</b><small>${x[0]==='plain'?'O‘quvchi o‘zi tanlagan oddiy raqam':`masalan ${{same:777777,stair:123456,half:555888,pair:202020,triple:347347,tail:204777}[x[0]]} · ${noList(x[0]).length} ta bo‘sh`}</small></span>${coin(db.noPrices[x[0]])}</div>`),'')}<p><button class="btn" data-act="editnop">Narxlarni o‘zgartirish</button></p>`;
+ const a=noList(noTier),n=12,i=a.length>n?noPage*n%a.length:0;
+ return `<p>Hozirgi ID: ${idTag(st1())}</p><div class="tools"><input class="wide" id="noq" inputmode="numeric" maxlength="6" placeholder="O‘zingiz xohlagan 6 ta raqam" aria-label="Raqam qidirish" value="${esc(noq)}"></div><div id="nor">${V.nores()}</div>
+ <select id="noTier" aria-label="Raqam turi">${opt(TIERS.slice(0,-1).map(x=>[x[0],`${x[1]}: ${fmt(db.noPrices[x[0]])} coin`]),noTier)}</select><div class="nos">${a.slice(i,i+n).map(V.nobtn).join('')||'<p>Bu turdagi raqamlar tugagan.</p>'}</div>${a.length>n?'<p><button class="btn" data-act="morenos">Boshqa raqamlar</button></p>':''}`},
+nobtn(n){return `<button class="no" data-act="buyno" data-id="${n}"><b>${n}</b>${coin(db.noPrices[tier(n)])}</button>`},
+nores(){if(!noq)return'';if(!/^[1-9]\d{5}$/.test(noq))return '<p>6 ta raqam yozing, birinchisi 0 bo‘lmasin.</p>';return db.usedNos.includes(+noq)?`<p>${noq} band.</p>`:`<div class="nos">${V.nobtn(+noq)}</div>`},
+rating(){const s=isS()&&st1(),sg=s&&grp(s.groupId);let os;
+ if(s)os=[...(sg?[['g:'+sg.id,'Mening guruhim'],['b:'+sg.branchId,'Mening filialim']]:[]),['all','Barcha filiallar']];
+ else{const gs=groupsIn(),bs=isT()?db.branches.filter(b=>gs.some(g=>g.branchId===b.id)):db.branches;os=[['all','Barcha filiallar'],...bs.map(b=>['b:'+b.id,b.name]),...gs.map(g=>['g:'+g.id,g.name])]}
+ if(!os.some(o=>o[0]===rScope))rScope=os[0][0];
+ let body='',a;
+ if(rTab==='s'){a=rankS(rScope,rPer);const top=a.slice(0,50),mine=s&&a.find(x=>x.id===s.id);body=list([...top,...(mine&&!top.includes(mine)?[mine]:[])].map(x=>rRow(x,coin(x.v),s&&x.id===s.id)),'O‘quvchi yo‘q.')}
+ else if(rTab==='t')body='<p>O‘quvchilari soni bo‘yicha.</p>'+list(rankT().map(x=>rRow(x,`<span class="num">${x.v} o‘quvchi</span>`,isT()&&x.id===me.id)),'O‘qituvchi yo‘q.');
+ else body='<p>Bir o‘quvchiga to‘g‘ri keladigan o‘rtacha coin bo‘yicha.</p>'+list(rankB(rPer).map(x=>rRow(x,coin(x.v),sg&&x.id===sg.branchId)).map(h=>h.replace(' (siz)',' (sizniki)')),'O‘quvchi yo‘q.');
+ return `<div class="top"><h1>Reyting</h1></div><div class="tabs">${[['s','O‘quvchilar'],['t','O‘qituvchilar'],['b','Filiallar']].map(x=>`<button data-act="rtab" data-id="${x[0]}" aria-pressed="${rTab===x[0]}">${x[1]}</button>`).join('')}</div>${rTab==='t'?'':`<div class="tools">${rTab==='s'?`<select class="wide" id="rScope" aria-label="Qayer bo‘yicha">${opt(os,rScope)}</select>`:''}<select id="rPer" aria-label="Davr">${opt([['m','Shu oy'],['a','Butun davr']],rPer)}</select></div>`}${body}`},
+thome(){const gs=groupsIn(),n=studsIn().filter(s=>s.active).length,r=rankT(),i=r.find(x=>x.id===me.id),les=gs.filter(g=>isDay(g,today())).sort((a,b)=>a.time.localeCompare(b.time));
+ return `<div class="top"><h1>Bugun, ${dName(today())}</h1><button class="btn pri" data-act="nav" data-id="grades">Baho qo‘yish</button></div><div class="stats"><div><span>O‘quvchilarim</span><b>${n}</b></div><div><span>Guruhlarim</span><b>${gs.length}</b></div><div><span>Ustozlar reytingi</span><b>${i.pos}-o‘rin / ${r.length}</b></div><div><span>Bugungi darslar</span><b>${les.length}</b></div></div>
+ <section><h2>Bugungi darslar</h2>${list(les.map(g=>{const k=db.att[g.id+'|'+today()];return `<button class="item" data-act="goatt" data-id="${g.id}"><span class="num">${g.time}</span><span class="g"><b>${esc(g.name)}</b><small>${esc(bName(g.branchId))}</small></span><span class="tag ${k?'g':'o'}">${k?'Belgilangan':'Davomat yo‘q'}</span></button>`}),'Bugun dars yo‘q.')}</section>
+ <section><h2>Guruhlarim</h2>${list(gs.map(g=>`<button class="item" data-act="gocoins" data-id="${g.id}"><span class="g"><b>${esc(g.name)} <span class="tag">${esc(g.course)} ${g.level}</span></b><small>${DAYS[g.days]}, ${g.time} · ${esc(bName(g.branchId))}</small></span><span class="num">${members(g.id).length} kishi</span></button>`),'Sizga hali guruh biriktirilmagan.')}</section>`},
+grades(){const gs=groupsIn();if(!gs.some(g=>g.id===cGroup))cGroup=(gs.find(g=>isDay(g,gDate))||gs[0])?.id||'';if(!cGroup)return '<h1>Baholar</h1><p>Hali guruh yo‘q.</p>';
+ const k=cGroup+'|'+gDate,o=db.grades[k]||{},at=db.att[k]||{},g=grp(cGroup),ms=db.students.filter(s=>(s.active&&s.groupId===cGroup&&s.joined<=gDate)||o[s.id]!==undefined).sort((x,y)=>x.name.localeCompare(y.name));
+ return `<div class="top"><h1>Baholar</h1></div><div class="tools"><select id="cGroup" aria-label="Guruh">${opt(gs.map(g=>[g.id,g.name+', '+g.time]),cGroup)}</select><input type="date" id="gDate" aria-label="Sana" value="${gDate}" max="${today()}"></div>${isDay(g,gDate)?'':`<div class="note">Bu guruhning dars kunlari: ${DAYS[g.days]}. Tanlangan sana dars kuni emas.</div>`}<table class="scale"><tr><th>Ball</th><th>Baho</th><th>Coin</th></tr>${[['90–100',5],['70–89',4],['60–69',3],['0–59',2]].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${db.rules[x[1]]}</td></tr>`).join('')}</table><p>O‘rtachasi ${PASS} dan past o‘quvchi imtihonga kirmaydi.</p>
+ ${list(ms.map(s=>`<div class="item"><span class="g"><b>${esc(s.name)}</b><small id="ga-${s.id}">O‘rtacha: ${avg(s.id)}<br>${examTag(s.id)}</small></span>${at[s.id]==='a'?'<span class="tag o">Kelmagan</span>':`<span class="gbox"><span id="gt-${s.id}">${gTag(o[s.id])}</span><input class="gin" inputmode="numeric" maxlength="3" data-id="${s.id}" aria-label="${esc(s.name)}, ball" placeholder="Ball" value="${o[s.id]??''}"></span>`}</div>`),'Bu sanada guruhda o‘quvchi yo‘q.')}`},
+tstud(){return `<div class="top"><h1>O‘quvchilarim</h1><button class="btn pri" data-act="tstudent">O‘quvchi qo‘shish</button></div>`+(groupsIn().map(g=>`<section><h2>${esc(g.name)}</h2>${list(members(g.id).map(s=>`<button class="item" data-act="tstudent" data-id="${s.id}"><span class="g"><b>${esc(s.name)}</b><small>${idTag(s)} · login: ${esc(s.login)}</small><small>O‘rtacha: ${avg(s.id)}</small></span>${examTag(s.id)}</button>`),'Sinfda hali o‘quvchi yo‘q.')}</section>`).join('')||'<p>Sizga hali guruh biriktirilmagan.</p>')},
+teachers(){return `<div class="top"><h1>O‘qituvchilar</h1><button class="btn pri" data-act="editteacher">O‘qituvchi qo‘shish</button></div>`+list(rankT().map(x=>`<button class="item" data-act="editteacher" data-id="${x.id}"><span class="g"><b>${esc(x.name)}</b><small>${x.sub}</small></span><span class="num">${x.v} o‘quvchi</span></button>`),'Hali o‘qituvchi qo‘shilmagan.')},
+more(){return `<div class="top"><h1>Yana</h1></div>`+list([['groups','Guruhlar'],['grades','Baholar'],['teachers','O‘qituvchilar'],['rating','Reyting'],['shop','Do‘kon'],['settings','Sozlamalar']].map(x=>`<button class="item" data-act="nav" data-id="${x[0]}"><span class="g"><b>${x[1]}</b></span>${x[0]==='shop'&&newOrders()?`<span class="tag o">${newOrders()} yangi buyurtma</span>`:'›'}</button>`),'')},
+home(){const st=studsIn(),act=st.filter(s=>s.active),gs=groupsIn(),inc=db.payments.filter(p=>p.date.startsWith(curM())&&(!fBranch||p.branchId===fBranch));
+ const ds=st.map(s=>[s,debt(s.id)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),les=gs.filter(g=>isDay(g,today())).sort((a,b)=>a.time.localeCompare(b.time));
+ return `<div class="top"><h1>Bugun, ${dName(today())}</h1><div class="row-btns"><button class="btn" data-act="addstudent">O‘quvchi qo‘shish</button><button class="btn pri" data-act="pay">To‘lov qabul qilish</button></div></div>
+ <div class="stats"><div><span>Faol o‘quvchilar</span><b>${act.length}</b></div><div><span>Guruhlar</span><b>${gs.length}</b></div><div><span>Shu oy tushum</span><b>${sum(inc.reduce((a,p)=>a+p.amount,0))}</b></div><div><span>Jami qarz</span><b class="${ds.length?'debt':''}">${sum(ds.reduce((a,x)=>a+x[1],0))}</b></div></div>
+ <div class="cols"><section><h2>Bugungi darslar</h2>${list(les.map(g=>{const n=Object.keys(db.att[g.id+'|'+today()]||{}).length;return `<button class="item" data-act="goatt" data-id="${g.id}"><span class="num">${g.time}</span><span class="g"><b>${esc(g.name)}</b><small>${esc(tName(g))}, ${esc(bName(g.branchId))}</small></span><span class="tag ${n?'g':'o'}">${n?'Belgilangan':'Davomat yo‘q'}</span></button>`}),'Bugun dars yo‘q.')}</section>
+ <section><h2>Qarzdorlar</h2>${list(ds.slice(0,6).map(x=>sRow(x[0])),'Qarzdor yo‘q.')}${ds.length>6?`<p><button class="btn" data-act="alldebt">Hammasi (${ds.length})</button></p>`:''}</section></div>`+
+ (fBranch?'':`<section><h2>Filiallar</h2>${list(db.branches.map(b=>{const ids=new Set(db.groups.filter(g=>g.branchId===b.id).map(g=>g.id)),n=db.students.filter(s=>s.active&&ids.has(s.groupId)).length,i=db.payments.filter(p=>p.branchId===b.id&&p.date.startsWith(curM())).reduce((a,p)=>a+p.amount,0);
+ return `<button class="item" data-act="gobranch" data-id="${b.id}"><span class="g"><b>${esc(b.name)}</b><small>${esc(b.address||'Manzil kiritilmagan')} · ${n} o‘quvchi</small></span><span class="num">${sum(i)}</span></button>`}),'')}</section>`)},
+students(){return `<div class="top"><h1>O‘quvchilar</h1><button class="btn pri" data-act="addstudent">O‘quvchi qo‘shish</button></div>
+ <div class="tools"><input class="wide" id="q" type="search" placeholder="Ism, ID yoki telefon" aria-label="Qidirish" value="${esc(q)}"><select id="fGroup" aria-label="Guruh">${opt([['','Barcha guruhlar'],...groupsIn().map(g=>[g.id,g.name])],fGroup)}</select><select id="fState" aria-label="Holat">${opt([['active','Faol'],['debt','Qarzdorlar'],['exam','Imtihonga kirmaydi'],['left','Ketganlar'],['all','Hammasi']],fState)}</select></div><div id="sl">${sList()}</div>`},
+attendance(){const gs=groupsIn();if(!gs.some(g=>g.id===aGroup))aGroup=(gs.find(g=>isDay(g,aDate))||gs[0])?.id||'';const g=grp(aGroup);
+ if(!g)return '<h1>Davomat</h1><p>Avval guruh oching.</p>';
+ const a=db.att[g.id+'|'+aDate]||{},ms=db.students.filter(s=>(s.active&&s.groupId===g.id&&s.joined<=aDate)||a[s.id]).sort((x,y)=>x.name.localeCompare(y.name)),c=k=>Object.values(a).filter(v=>v===k).length;
+ return `<div class="top"><h1>Davomat</h1><button class="btn" data-act="allp">Hammasi keldi</button></div><div class="tools"><select id="aGroup" aria-label="Guruh">${opt(gs.map(x=>[x.id,`${x.name}, ${x.time}`]),aGroup)}</select><input type="date" id="aDate" aria-label="Sana" value="${aDate}" max="${today()}"></div>
+ ${isDay(g,aDate)?'':`<div class="note">Bu guruhning dars kunlari: ${DAYS[g.days]}. Tanlangan sana dars kuni emas.</div>`}
+ <p>Keldi: <b>${c('p')}</b> · Kechikdi: <b>${c('l')}</b> · Kelmadi: <b>${c('a')}</b> · Belgilanmagan: <b>${ms.length-Object.keys(a).length}</b></p>
+ ${list(ms.map(s=>`<div class="item"><span class="g"><b>${esc(s.name)}</b><small>${esc(s.phone)}</small></span><span class="att">${[['p','✓','Keldi'],['l','K','Kechikdi'],['a','✕','Kelmadi']].map(k=>`<button class="${k[0]}" data-act="mark" data-id="${s.id}" data-v="${k[0]}" aria-label="${k[2]}" title="${k[2]}" aria-pressed="${a[s.id]===k[0]}">${k[1]}</button>`).join('')}</span></div>`),'Bu sanada guruhda o‘quvchi yo‘q.')}`},
+payments(){const ps=db.payments.filter(p=>!fBranch||p.branchId===fBranch).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)),by={};ps.forEach(p=>(by[p.date.slice(0,7)]??=[]).push(p));
+ return `<div class="top"><h1>Oxirgi 3 oy to‘lovlari</h1><div class="row-btns"><button class="btn" data-act="csv">Excel uchun yuklash</button><button class="btn pri" data-act="pay">To‘lov qabul qilish</button></div></div>`+(Object.keys(by).map(m=>`<section><h2>${mName(m)}: ${sum(by[m].reduce((a,p)=>a+p.amount,0))}</h2>${list(by[m].map(pRow),'')}</section>`).join('')||list([],'Hali to‘lov yo‘q.'))},
+groups(){return `<div class="top"><h1>Guruhlar</h1><button class="btn pri" data-act="editgroup">Guruh ochish</button></div>`+list(groupsIn().map(g=>`<button class="item" data-act="editgroup" data-id="${g.id}"><span class="g"><b>${esc(g.name)} <span class="tag">${esc(g.course)} ${g.level}</span></b><small>${DAYS[g.days]}, ${g.time} · ${esc(tName(g))} · ${esc(bName(g.branchId))}</small><small>${sum(g.price)} / oy</small></span><span class="num">${members(g.id).length} kishi</span></button>`),'Bu yerda hali guruh yo‘q.')},
+settings(){return `<div class="top"><h1>Sozlamalar</h1></div><section><h2>Filiallar</h2>${list(db.branches.map(b=>`<button class="item" data-act="editbranch" data-id="${b.id}"><span class="g"><b>${esc(b.name)}</b><small>${esc(b.address||'Manzil kiritilmagan')}</small></span><span>Tahrirlash</span></button>`),'')}<p><button class="btn" data-act="editbranch">Filial qo‘shish</button></p></section>
+ <section><h2>Coin qoidalari</h2><p>${rulesText()}</p><button class="btn" data-act="editrules">O‘zgartirish</button></section><section><h2>O‘chirilgan akkauntlar</h2>${list(db.deleted.map(x=>`<div class="item"><span class="g"><b>ID ${x.no}</b><small>${esc(x.group)} · ${dName(x.date)} · o‘chirdi: ${esc(x.by)}</small></span>${x.debt?`<span class="num debt">Qarzi: ${sum(x.debt)}</span>`:'<span>Qarzsiz</span>'}</div>`),'O‘chirilgan akkaunt yo‘q.')}</section><section><h2>Admin paroli</h2><p>Login: <b>${esc(db.login)}</b></p><button class="btn" data-act="editadmin">O‘zgartirish</button></section><section><h2>Zaxira nusxa</h2><p>Hozirgi ma’lumotlarni (parollarsiz) fayl qilib yuklab oladi. Unda oxirgi 3 oy to‘lovlari va 2 haftalik davomat bor.</p><button class="btn" data-act="export">Nusxani yuklab olish</button></section>`}};
+function sList(){const t=q.trim().toLowerCase().replace(/[‘’ʻ`]/g,"'"),dg=t.replace(/\D/g,'');
+ const a=studsIn().filter(s=>(!fGroup||s.groupId===fGroup)&&(fState==='all'||(fState==='debt'?debt(s.id)>0:fState==='exam'?s.active&&avgN(s.id)!==null&&avgN(s.id)<PASS:s.active===(fState==='active')))&&(!t||s.name.toLowerCase().replace(/[‘’ʻ`]/g,"'").includes(t)||(dg.length>1&&(s.phone.replace(/\D/g,'').includes(dg)||String(s.no).includes(dg)))));
+ return `<p>${a.length} ta o‘quvchi</p>`+list(a.map(sRow),'Hech kim topilmadi.')}
+const newOrders=()=>db.orders.filter(o=>o.status==='new').length;
+const NAV=[['home','Asosiy','<path d="M4 11l8-7 8 7v9H4z"/>'],['students','O‘quvchilar','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/>'],['attendance','Davomat','<path d="M4 12l5 5L20 6"/>'],['payments','To‘lovlar','<path d="M3 6h18v12H3zM3 10h18"/>'],['groups','Guruhlar','<path d="M4 5h16v11H4zM12 16v5M8 21h8"/>'],['settings','Sozlama','<path d="M4 7h16M4 17h16M9 4v6M15 14v6"/>']];
+const IC={r:'<path d="M5 21v-8h4v8M10 21V5h4v16M15 21V10h4v11"/>',s:'<path d="M4 9h16v12H4zM8 9c0-7 8-7 8 0"/>',c:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9 12h6"/>',m:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
+const D='only-d',NAVS={admin:[...NAV.slice(0,4),[...NAV[4],D],['grades','Baholar',IC.c,D],['teachers','O‘qituvchilar',NAV[1][2],D],['rating','Reyting',IC.r,D],['shop','Do‘kon',IC.s,D],[...NAV[5],D],['more','Yana',IC.m,'only-m']],
+teacher:[['thome','Asosiy',NAV[0][2]],NAV[2],['grades','Baho',IC.c],['tstud','O‘quvchilar',NAV[1][2]],['rating','Reyting',IC.r]],student:[['shome','Asosiy',NAV[0][2]],['shop','Do‘kon',IC.s],['rating','Reyting',IC.r],['spay','To‘lovlar',NAV[3][2]]]};
+const HOME={admin:'home',teacher:'thome',student:'shome'};
+function render(){const inn=!!(me&&db);if(!inn)page='login';else if(page!=='more'&&!NAVS[me.role].some(n=>n[0]===page))page=HOME[me.role];
+ document.body.classList.toggle('nologin',!inn);$('#branch').hidden=!inn||me.role!=='admin';$('#out').hidden=!inn;$('#who').hidden=!inn||me.role==='admin';$('#who').textContent=!inn?'':isS()?st1().name:isT()?db.teachers.find(t=>t.id===me.id).name:'';$('#branch').innerHTML=inn?opt([['','Barcha filiallar'],...db.branches.map(b=>[b.id,b.name])],fBranch):'';
+ $('#nav').innerHTML=(inn?NAVS[me.role]:[]).map(n=>`<button class="${n[3]||''}" data-act="nav" data-id="${n[0]}"${page===n[0]||(n[0]==='more'&&NAVS.admin.some(x=>x[0]===page&&x[3]===D))?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${n[2]}</svg>${n[1]}</button>`).join('');
+ $('#main').innerHTML=(inn&&db.demo&&(page==='home')?'<div class="note"><span>Bular namuna: ismlar, narxlar va to‘lovlar o‘ylab topilgan.</span><button class="btn" data-act="clear">Bo‘sh bazadan boshlash</button></div>':'')+V[page]()}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+function go(p){page=p;render();scrollTo(0,0);if(db)loadDay()}
+async function setGrade(t){const i=t.dataset.id,k=cGroup+'|'+gDate,x=t.value.trim(),n=x===''?null:toNum(x),back=()=>{if(t.isConnected)t.value=db?.grades[k]?.[i]??''};if(n!==null&&!(n<=100)){back();return toast('Ball 0 dan 100 gacha bo‘lsin')}
+ try{const r=await api('setGrade',{...day(k),studentId:i,score:n});merge(k,r);const a=$('#gt-'+i),b=$('#ga-'+i);if(t.isConnected&&a){a.innerHTML=gTag(n??undefined);b.innerHTML='O‘rtacha: '+avg(i)+'<br>'+examTag(i)}}catch(e){back();toast(e.message)}}
+let submit=null;
+function modal(title,body,ok,fn,extra=''){submit=fn;$('#dlg').innerHTML=`<h2>${title}</h2>${body}<p class="err" role="alert"></p><div class="foot">${extra}<button class="btn" data-act="close">Yopish</button>${ok?`<button class="btn pri" data-act="ok">${ok}</button>`:''}</div>`;if(!$('#dlg').open)$('#dlg').showModal()}
+const val=n=>$(`#dlg [name=${n}]`).value.trim();
+const inp=(n,t,v,x='')=>`<label>${t}<input name="${n}" value="${esc(v)}" ${x}></label>`,sel=(n,t,o,v)=>`<label>${t}<select name="${n}">${opt(o,v)}</select></label>`;
+function done(t){if($('#dlg').open)$('#dlg').close();render();toast(t)}
+const send=(op,d,msg,cred)=>api(op,d).then(r=>{if(r&&r.pass)A.creds(r,cred||'Yangi login va parol');else done(msg||'Saqlandi')});
+const ask=(t,b,ok,fn)=>modal(t,`<p>${b}</p>`,ok,fn);
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+
+const credInp=x=>`<div class="two">${inp('login','Login',x.login,'autocapitalize="none" autocomplete="off"')}${inp('pass','Yangi parol','','placeholder="o‘zgarmaydi" '+'autocomplete="off"')}</div><p style="margin-top:0"><button class="btn" data-act="genpass">Yangi parol yaratish</button></p>`;
+function credVal(){const login=val('login').toLowerCase(),pass=val('pass');if(!/^[a-z0-9._-]{3,}$/.test(login))return 'Login kamida 3 ta lotin harfi yoki raqam bo‘lsin.';if(pass&&!/^\S{6,}$/.test(pass))return 'Parol kamida 6 ta belgi, bo‘sh joysiz bo‘lsin.';return{login,pass}}
+const newPass=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return String(10000000+a[0]%90000000)};
+const A={
+async login(){const u=$('#lu').value.trim(),w=$('#lp').value.trim(),bad=m=>{const e=$('#lerr');if(e)e.textContent=m};if(!u||!w)return bad('Login va parolni yozing.');if(busy)return;bad('');
+ try{const r=await rpc('polyglot_login',{p_login:u,p_pass:w});if(r.error)return bad(r.error);token=r.token;seen.clear();setState(r.state);fBranch=fGroup=rScope=aGroup=cGroup=q='';fState='active';rTab='s';shopTab='g';noq='';try{localStorage.setItem(KEY,token)}catch(e){}go(HOME[me.role])}catch(e){bad(e.message)}},
+creds(x,t){render();modal(t,`<p>${esc(x.name)} dasturga shu bilan kiradi. Parol faqat hozir ko‘rinadi:</p><div class="cred">Login: <b>${esc(x.login)}</b><br>Parol: <b>${esc(x.pass)}</b></div>`,'Nusxalash',()=>{const s='Polyglot\nLogin: '+x.login+'\nParol: '+x.pass,f=()=>{const e=document.createElement('textarea');e.value=s;$('#dlg').append(e);e.select();document.execCommand('copy');e.remove()};
+ if(navigator.clipboard)navigator.clipboard.writeText(s).catch(f);else f();toast('Nusxalandi')})},
+showcred(i){ask('Yangi parol berish',`${esc(stu(i).name)} uchun yangi parol yaratiladi, eskisi ishlamay qoladi. Login: <b>${esc(stu(i).login)}</b>`,'Yangi parol',()=>send('resetStudent',{id:i}))},
+genpass(){$('#dlg [name=pass]').value=newPass()},
+tstudent(i){const s=db.students.find(x=>x.id===i),gs=groupsIn(),free=i?[]:db.students.filter(x=>x.active&&!grp(x.groupId));if(!gs.length)return toast('Sizga hali guruh biriktirilmagan');
+ const base=s||{name:'',phone:'+998 ',groupId:gs.some(g=>g.id===cGroup)?cGroup:gs[0].id};
+ modal(i?'O‘quvchini tahrirlash':'Sinfga o‘quvchi qo‘shish',(free.length?sel('ex','Kimni qo‘shasiz',[['','Yangi o‘quvchi'],...free.map(x=>[x.id,x.name+', ID '+x.no])],''):'')+inp('name','Ism va familiya',base.name)+inp('phone','Telefon',base.phone,'type="tel"')+sel('groupId','Sinf',gs.map(g=>[g.id,g.name]),base.groupId)+(i?credInp(s):'<p>Login va parol avtomatik yaratiladi, keyin o‘zgartirsa bo‘ladi.</p>'),i?'Saqlash':'Qo‘shish',()=>{
+  const ex=!i&&free.length?db.students.find(x=>x.id===val('ex')):null,g=val('groupId');
+  if(ex)return send('takeStudent',{id:ex.id,groupId:g},'','O‘quvchi qo‘shildi');
+  const n={name:val('name'),phone:val('phone'),groupId:g};if(!n.name)return 'Ismni yozing.';if(n.phone.replace(/\D/g,'').length<9)return 'Telefon raqamini to‘liq yozing.';
+  if(!i)return send('saveStudent',n,'','O‘quvchi qo‘shildi');const c=credVal();if(typeof c==='string')return c;return send('saveStudent',{id:i,...n,...c})},i?`<button class="btn danger" data-act="delstudent" data-id="${i}">Akkauntni o‘chirish</button>`:'')},
+async editadmin(){modal('Admin login va paroli',credInp({login:db.login}),'Saqlash',async()=>{const c=credVal();if(typeof c==='string')return c;await rpc('polyglot_api',{p_token:token,p_op:'saveAdmin',p_data:c}).then(async j=>{if(j.error)return drop();if(c.pass){drop();toast('Parol almashdi, qaytadan kiring')}else{await api('state');done('Saqlandi')}})})},
+logout(){const x=token;rpc('polyglot_api',{p_token:x,p_op:'logout'}).catch(()=>{});drop()},
+rtab(i){rTab=i;render()},gocoins(i){cGroup=i;go('grades')},
+stab(i){shopTab=i;render()},gonos(){shopTab='no';go('shop')},morenos(){noPage++;render()},
+buyno(i){const n=+i,s=st1(),c=db.noPrices[tier(n)];if(balance(s.id)<c)return toast(fmt(c-balance(s.id))+' coin yetmaydi');
+ ask('ID raqam sotib olish',`Yangi ID: <b>${n}</b>, narxi ${fmt(c)} coin. Eski ${s.no} raqamingiz qaytarilmaydi va boshqa hech kimga berilmaydi.`,'Sotib olish',()=>send('buyNo',{no:n},'Yangi ID raqamingiz: '+n).then(()=>{noq='';render()}))},
+editnop(){modal('ID raqam narxlari',TIERS.map(x=>inp(x[0],x[1]+', coin',db.noPrices[x[0]],'inputmode="numeric"')).join(''),'Saqlash',()=>{const n={};for(const x of TIERS){n[x[0]]=toNum(val(x[0]));if(!(n[x[0]]>0))return x[1]+': narxni raqam bilan yozing.'}return send('nop',n)})},
+buy(i){const x=db.shop.find(y=>y.id===i);ask('Sotib olish',`${esc(x.name)} uchun ${fmt(x.price)} coin yechiladi. Sovg‘ani filialdan olasiz.`,'Sotib olish',()=>send('buy',{id:i},'Buyurtma qabul qilindi'))},
+give(i){wait(api('give',{id:i}),'Berildi deb belgilandi')},
+cancelorder(i){const o=db.orders.find(x=>x.id===i);ask('Buyurtmani bekor qilish',`${fmt(o.price)} coin o‘quvchiga qaytadi.`,'Bekor qilish',()=>send('cancelOrder',{id:i},'Coin qaytarildi'))},
+edititem(i){const x=db.shop.find(y=>y.id===i)||{emoji:'🎁',name:'',price:'',stock:''};modal(i?'Sovg‘ani tahrirlash':'Yangi sovg‘a',inp('name','Nomi',x.name)+`<div class="two">${inp('price','Narxi, coin',x.price,'inputmode="numeric"')}${inp('stock','Soni',x.stock,'inputmode="numeric"')}</div>`+inp('emoji','Belgi (emoji)',x.emoji),'Saqlash',()=>{const n={name:val('name'),price:toNum(val('price')),stock:toNum(val('stock')),emoji:val('emoji')};if(!n.name)return 'Nomini yozing.';if(!(n.price>0))return 'Narxini raqam bilan yozing.';if(isNaN(n.stock))return 'Sonini raqam bilan yozing.';return send('saveItem',{id:i||'',...n})},i?`<button class="btn danger" data-act="delitem" data-id="${i}">O‘chirish</button>`:'')},
+delitem(i){const x=db.shop.find(y=>y.id===i);ask('Sovg‘ani o‘chirish',`${esc(x.name)} do‘kondan olinadi. Oldingi xaridlar saqlanadi.`,'O‘chirish',()=>send('delItem',{id:i},'O‘chirildi'))},
+editrules(){const F=[['p','Darsga keldi'],['l','Kechikdi'],['5','90–100 ball'],['4','70–89 ball'],['3','60–69 ball'],['2','0–59 ball']];modal('Coin qoidalari',`<div class="two">${F.map(x=>inp('r'+x[0],x[1],db.rules[x[0]],'inputmode="numeric"')).join('')}</div><p>Yangi qiymat keyin qo‘yiladigan davomat va baholarga ta’sir qiladi.</p>`,'Saqlash',()=>{const n={};for(const x of F){n[x[0]]=toNum(val('r'+x[0]));if(isNaN(n[x[0]]))return 'Hamma joyga raqam yozing.'}return send('rules',n)})},
+editteacher(i){const x=db.teachers.find(y=>y.id===i)||{name:'',phone:'+998 '};modal(i?'O‘qituvchini tahrirlash':'Yangi o‘qituvchi',inp('name','Ism va familiya',x.name)+inp('phone','Telefon',x.phone,'type="tel"')+(i?credInp(x):'<p>Login va parol avtomatik yaratiladi.</p>'),'Saqlash',()=>{const n={name:val('name'),phone:val('phone')};if(!n.name)return 'Ismni yozing.';if(!i)return send('saveTeacher',n,'','O‘qituvchi qo‘shildi');const c=credVal();if(typeof c==='string')return c;return send('saveTeacher',{id:i,...n,...c})},i?`<button class="btn danger" data-act="delteacher" data-id="${i}">O‘chirish</button>`:'')},
+delteacher(i){if(db.groups.some(g=>g.teacherId===i))return $('#dlg .err').textContent='Bu o‘qituvchining guruhi bor. Avval guruhga boshqa ustoz tayinlang.';ask('O‘qituvchini o‘chirish','O‘qituvchi ro‘yxatdan o‘chadi.','O‘chirish',()=>send('delTeacher',{id:i},'O‘chirildi'))},
+nav(i){go(i);refresh(10000)},close:()=>$('#dlg').close(),async ok(){if(busy)return;const E=x=>{const e=$('#dlg .err');if(e)e.textContent=x||''};E('');try{E(await(submit&&submit()))}catch(e){E(e.message)}},
+alldebt(){fState='debt';fGroup='';q='';go('students')},gobranch(i){fBranch=i;go('home')},goatt(i){aGroup=i;aDate=today();go('attendance')},
+async mark(i,v){const k=aGroup+'|'+aDate,o=db.att[k]??={},n=o[i]===v?null:v;if(n)o[i]=n;else delete o[i];render();$(`[data-act=mark][data-id="${i}"][data-v=${v}]`)?.focus();
+ try{const r=await api('setAtt',{...day(k),marks:{[i]:n}});if(busy)r.att[k]={...r.att[k],...db.att[k]};merge(k,r)}catch(e){if(db){toast(e.message);await wait(api('day',day(k)).then(r=>merge(k,r)))}}},
+allp(){const k=aGroup+'|'+aDate,o=db.att[k]||{},m={};members(aGroup).filter(s=>s.joined<=aDate&&!o[s.id]).forEach(s=>m[s.id]='p');if(Object.keys(m).length)wait(api('setAtt',{...day(k),marks:m}).then(r=>merge(k,r)),'Belgilanmaganlar “keldi” qilindi')},
+async student(i){const s=stu(i),g=grp(s.groupId),x=debt(i),{n:rn,pr}=s.st;let D;try{D=await api('student',{id:i})}catch(e){return toast(e.message)}const c=D.charges,ps=D.payments;
+ modal(esc(s.name),`<p>ID: ${idTag(s)}<br><a href="tel:${esc(s.phone.replace(/[^\d+]/g,''))}">${esc(s.phone)}</a><br>${esc(gInfo(g))}<br>Boshlagan: ${dName(s.joined)} ${s.joined.slice(0,4)}${s.discount?`<br>Chegirma: ${s.discount}%`:''}<br>Davomat: ${rn?Math.round(pr/rn*100)+'% ('+pr+'/'+rn+' dars)':'hali yo‘q'}<br>O‘rtacha: ${avg(i)}<br>Imtihon: ${examTag(i)}<br>Login: ${esc(s.login)}</p><p>${x>0?'Qarz':x<0?'Oldindan to‘lov':'Holat'}: ${bal(x)}</p>
+ <h2>Oylik hisob</h2>${Object.keys(c).sort().reverse().map(m=>`<div class="chg"><span>${mName(m)}</span><input inputmode="numeric" data-m="${m}" aria-label="${mName(m)}" value="${fmt(c[m])}"></div>`).join('')||'<p>Hali yozilmagan.</p>'}
+ <h2 style="margin-top:14px">To‘lovlar</h2>${ps.map(p=>`<div class="chg"><span>${dName(p.date)}, ${esc(p.method)}</span><b class="num">${sum(p.amount)}</b></div>`).join('')||'<p>Hali to‘lov yo‘q.</p>'}`,
+ Object.keys(c).length?'Hisobni saqlash':'',()=>{const n={};for(const e of document.querySelectorAll('#dlg [data-m]')){const v=toNum(e.value);if(isNaN(v))return 'Summani faqat raqam bilan yozing.';n[e.dataset.m]=v}return send('setCharges',{id:i,charges:n})},
+ `<button class="btn" data-act="showcred" data-id="${i}">Yangi parol</button><button class="btn" data-act="editstudent" data-id="${i}">Tahrirlash</button><button class="btn" data-act="pay" data-id="${i}">To‘lov</button>`)},
+addstudent:()=>A.editstudent(''),
+editstudent(i){const s=db.students.find(x=>x.id===i)||{name:'',phone:'+998 ',groupId:fGroup||groupsIn()[0]?.id||'',joined:today(),discount:0,active:true};
+ modal(i?'O‘quvchini tahrirlash':'Yangi o‘quvchi',inp('name','Ism va familiya',s.name)+inp('phone','Telefon',s.phone,'type="tel"')+sel('groupId','Guruh',[['','Guruhsiz'],...db.groups.map(g=>[g.id,`${g.name}, ${bName(g.branchId)}`])],s.groupId)+`<div class="two">${inp('joined','Boshlagan sana',s.joined,'type="date"')}${inp('discount','Chegirma, %',s.discount,'inputmode="numeric"')}</div>`+(i?credInp(s)+sel('active','Holat',[['1','O‘qiyapti'],['0','Ketgan']],s.active?'1':'0')+'<p>Yangi guruh narxi va chegirma keyingi oydan hisoblanadi.</p>':''),'Saqlash',()=>{
+  const n={name:val('name'),phone:val('phone'),groupId:val('groupId'),joined:val('joined'),discount:toNum(val('discount')||0),active:i?val('active')==='1':true};
+  if(!n.name)return 'Ismni yozing.';if(n.phone.replace(/\D/g,'').length<9)return 'Telefon raqamini to‘liq yozing.';if(!n.joined)return 'Sanani tanlang.';if(!(n.discount<=100))return 'Chegirma 0 dan 100 gacha bo‘lsin.';
+  if(!i)return send('saveStudent',n,'','O‘quvchi qo‘shildi');const c=credVal();if(typeof c==='string')return c;return send('saveStudent',{id:i,...n,...c})},
+  i?`<button class="btn danger" data-act="delstudent" data-id="${i}">O‘chirish</button>`:'')},
+delstudent(i){const s=db.students.find(x=>x.id===i),g=grp(s.groupId);if(isT()&&g?.teacherId!==me.id)return;
+ ask('Akkauntni o‘chirish',`<b>${esc(s.name)}</b> (ID ${s.no}) akkaunti butunlay o‘chadi: login-paroli, baholari, davomati va coinlari. Endi dasturga kira olmaydi va buni qaytarib bo‘lmaydi.`,'Butunlay o‘chirish',()=>send('delStudent',{id:i},'Akkaunt o‘chirildi'))},
+pay(i){const ss=studsIn().filter(s=>s.active||debt(s.id)>0),s0=i||'';if(!ss.length&&!i)return toast('Avval o‘quvchi qo‘shing');
+ const a=i&&!ss.some(s=>s.id===i)?[db.students.find(s=>s.id===i),...ss]:ss;
+ modal('To‘lov qabul qilish',sel('sid','O‘quvchi',[['','Tanlang'],...a.map(s=>{const x=debt(s.id);return[s.id,s.name+(x>0?' (qarz '+fmt(x)+')':'')]})],s0)+inp('amount','Summa, so‘m',i&&debt(i)>0?fmt(debt(i)):'','inputmode="numeric"')+`<div class="two">${inp('date','Sana',today(),`type="date" max="${today()}"`)}${sel('method','To‘lov turi',['Naqd','Karta','Click / Payme'].map(x=>[x,x]),'Naqd')}</div>`,'Qabul qilish',()=>{
+  const id=val('sid'),n=toNum(val('amount')),d=val('date');if(!id)return 'O‘quvchini tanlang.';if(!(n>0))return 'Summani raqam bilan yozing.';if(!d||d>today())return 'Sana bugundan keyin bo‘lmasin.';
+  return send('pay',{studentId:id,amount:n,date:d,method:val('method')},'To‘lov qabul qilindi')})},
+delpay(i){const p=db.payments.find(x=>x.id===i);ask('To‘lovni o‘chirish',`${sum(p.amount)}, ${dName(p.date)}. O‘quvchining qarzi shunga qarab qayta hisoblanadi.`,'O‘chirish',()=>send('delPay',{id:i},'To‘lov o‘chirildi'))},
+editgroup(i){const g=grp(i)||{name:'',course:COURSES[0],level:'A1',branchId:fBranch||db.branches[0].id,days:'odd',time:'09:00',price:'',teacherId:''};
+ modal(i?'Guruhni tahrirlash':'Yangi guruh',inp('name','Guruh nomi',g.name)+`<div class="two">${sel('course','Kurs',COURSES.map(x=>[x,x]),g.course)}${sel('level','Daraja',LEVELS.map(x=>[x,x]),g.level)}${sel('days','Kunlar',Object.entries(DAYS),g.days)}${inp('time','Vaqt',g.time,'type="time"')}</div>`+sel('teacherId','O‘qituvchi',[['','Tayinlanmagan'],...db.teachers.map(t=>[t.id,t.name])],g.teacherId||'')+sel('branchId','Filial',db.branches.map(b=>[b.id,b.name]),g.branchId)+inp('price','Oylik narx, so‘m',g.price===''?'':fmt(g.price),'inputmode="numeric"')+(i?'<p>Yangi narx keyingi oydan hisoblanadi.</p>':''),'Saqlash',()=>{
+  const n={price:toNum(val('price'))};for(const k of['name','course','level','days','time','teacherId','branchId'])n[k]=val(k);
+  if(!n.name)return 'Guruh nomini yozing.';if(!n.time)return 'Vaqtni tanlang.';if(isNaN(n.price))return 'Narxni raqam bilan yozing.';
+  return send('saveGroup',{id:i||'',...n})},i?`<button class="btn danger" data-act="delgroup" data-id="${i}">O‘chirish</button>`:'')},
+delgroup(i){if(db.students.some(s=>s.groupId===i))return $('#dlg .err').textContent='Guruhda o‘quvchi bor (ketganlar ham). Avval ularni boshqa guruhga o‘tkazing.';ask('Guruhni o‘chirish',`${esc(grp(i).name)} va uning davomati o‘chadi.`,'O‘chirish',()=>send('delGroup',{id:i},'O‘chirildi'))},
+editbranch(i){const b=db.branches.find(x=>x.id===i)||{name:'',address:''};modal(i?'Filialni tahrirlash':'Yangi filial',inp('name','Nomi',b.name)+inp('address','Manzil',b.address),'Saqlash',()=>{const n={name:val('name'),address:val('address')};if(!n.name)return 'Nomini yozing.';return send('saveBranch',{id:i||'',...n})})},
+export(){download('polyglot-nusxa-'+today()+'.json',JSON.stringify(db),'application/json');toast('Nusxa yuklandi')},
+csv(){const c=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};download('polyglot-tolovlar-'+today()+'.csv','\ufeff'+[['Sana','ID','O‘quvchi','Filial','Summa','Turi'],...db.payments.filter(p=>!fBranch||p.branchId===fBranch).sort((a,b)=>a.date.localeCompare(b.date)).map(p=>[p.date,db.students.find(s=>s.id===p.studentId)?.no||'',db.students.find(s=>s.id===p.studentId)?.name||'',bName(p.branchId),p.amount,p.method])].map(r=>r.map(c).join(';')).join('\r\n'),'text/csv')},
+clear(){ask('Namunani tozalash','Barcha namuna o‘quvchi, o‘qituvchi, guruh, to‘lov, baho va sovg‘alar o‘chadi. Filiallar va admin paroli qoladi. Bu faqat bir marta qilinadi.','Tozalash',()=>send('clearDemo',{},'Baza bo‘sh. Avval o‘qituvchi va guruh qo‘shing.').then(()=>go('groups')))}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)A[b.dataset.act](b.dataset.id,b.dataset.v)});
+document.addEventListener('input',e=>{if(e.target.id==='noq'){noq=e.target.value.replace(/\D/g,'');$('#nor').innerHTML=V.nores()}if(e.target.id==='q'){q=e.target.value;$('#sl').innerHTML=sList()}});
+document.addEventListener('change',e=>{const t=e.target,v=t.value;if(t.classList.contains('gin'))return setGrade(t);if(t.name==='ex'){for(const n of['name','phone'])$(`#dlg [name=${n}]`).closest('label').hidden=!!v;return}
+ if(t.id==='rScope'){rScope=v;render()}else if(t.id==='rPer'){rPer=v;render()}else if(t.id==='cGroup'||t.id==='gDate'){if(t.id==='cGroup')cGroup=v;else gDate=v&&v<=today()?v:today();wait(need(cGroup,gDate))}else if(t.id==='noTier'){noTier=v;noPage=0;render()}
+ else if(t.id==='branch'){fBranch=v;fGroup='';render()}else if(t.id==='fGroup'){fGroup=v;$('#sl').innerHTML=sList()}else if(t.id==='fState'){fState=v;$('#sl').innerHTML=sList()}
+ else if(t.id==='aGroup'||t.id==='aDate'){if(t.id==='aGroup')aGroup=v;else aDate=v&&v<=today()?v:today();wait(need(aGroup,aDate))}
+ else if(t.name==='sid'){const x=v?debt(v):0;$('#dlg [name=amount]').value=x>0?fmt(x):''}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(t.id==='lu')$('#lp').focus();else if(t.id==='lp')A.login();else if(t.classList.contains('gin')){const a=[...document.querySelectorAll('.gin')],n=a[a.indexOf(t)+1];n?n.focus():t.blur()}});
+$('#dlg').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();A.ok()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(5000)});
+render();if(token)api('state').then(()=>go(HOME[me.role])).catch(e=>{if(!(e instanceof Out)){const x=$('#lerr');if(x)x.textContent=e.message}});
+</script></body></html>

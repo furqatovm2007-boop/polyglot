@@ -1,0 +1,1 @@
+{"name":"polyglot-server","private":true,"scripts":{"start":"node server.js"},"dependencies":{"pg":"^8"}}
