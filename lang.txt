@@ -320,7 +320,7 @@ Kunduzgi|Light|Светлый
 Tungi|Dark|Тёмный
 Ustoz|Teacher|Учитель
 Administratorlar|Administrators|Администраторы
-O‘quvchi, to‘lov, guruh va o‘qituvchilar bilan ishlaydi. ID narxlari, coin qoidalari, filiallar va to‘lovni o‘chirish faqat bosh adminda.|They work with students, payments, groups and teachers. Only the chief admin can change ID prices, coin rules and branches, or delete payments.|Работают с учениками, оплатой, группами и учителями. Цены ID, правила коинов, филиалы и удаление платежей доступны только главному администратору.
+Har biri faqat o‘z filialini boshqaradi. Do‘kon, narxlar, coin qoidalari va to‘lovni o‘chirish faqat bosh adminda.|Each one manages only their own branch. Only the chief admin can change the shop, prices and coin rules, or delete payments.|Каждый управляет только своим филиалом. Магазин, цены, правила коинов и удаление платежей доступны только главному администратору.
 Hali administrator yo‘q.|No administrators yet.|Администраторов пока нет.
 Administrator qo‘shish|Add administrator|Добавить администратора
 Yangi administrator|New administrator|Новый администратор
@@ -330,3 +330,10 @@ Administrator qo‘shildi|Administrator added|Администратор доб�
 Administrator topilmadi.|Administrator not found.|Администратор не найден.
 Buni faqat bosh admin qila oladi.|Only the chief admin can do this.|Это может сделать только главный администратор.
 Mening parolim|My password|Мой пароль
+qabul qildi|accepted by|принял(а)
+Bosh admin|Chief admin|Главный админ
+Filialni tanlang.|Choose a branch.|Выберите филиал.
+Bu o‘quvchi sizning filialingizda emas.|This student is not in your branch.|Этот ученик не из вашего филиала.
+Bu guruh sizning filialingizda emas.|This group is not in your branch.|Эта группа не из вашего филиала.
+O‘z filialingizdagi guruhni tanlang.|Choose a group in your own branch.|Выберите группу своего филиала.
+Bu o‘qituvchi boshqa filialda ham dars beradi. Bosh adminga ayting.|This teacher also works in another branch. Contact the chief admin.|Этот учитель работает и в другом филиале. Обратитесь к главному админу.
