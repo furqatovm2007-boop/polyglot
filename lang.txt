@@ -522,3 +522,14 @@ Mavzu nomini yozing.|Enter the topic name.|Введите название те�
 Mavzuni o‘chirish|Delete topic|Удалить тему
 Mavzu va unga qo‘shilgan fayl o‘chadi. Uy vazifalari qoladi.|The topic and its file will be deleted. Homework stays.|Тема и её файл будут удалены. Домашние задания останутся.
 Mavzu topilmadi.|Topic not found.|Тема не найдена.
+To‘lanmagan|Not paid|Не оплачено
+Hozir:|Now:|Сейчас:
+To‘lovdan keyin:|After payment:|После оплаты:
+qarz qoladi|still owed|останется долг
+Necha oy uchun|For how many months|За сколько месяцев
+Boshqa summa|Other amount|Другая сумма
+Faqat qarz|Debt only|Только долг
+Bu to‘lov avval yozilgan|This payment is already recorded|Этот платёж уже записан
+Shu o‘quvchidan shu sanada xuddi shu summa allaqachon qabul qilingan. Bu boshqa, ikkinchi to‘lov bo‘lsagina davom eting.|The same amount from this student on this date is already recorded. Continue only if this is a different, second payment.|От этого ученика на эту дату уже принята точно такая же сумма. Продолжайте, только если это другой, второй платёж.
+Ikkinchi to‘lov, yozilsin|Second payment, record it|Это второй платёж, записать
+Summa 1 so‘mdan 100 000 000 so‘mgacha bo‘lsin.|The amount must be between 1 and 100,000,000 so‘m.|Сумма должна быть от 1 до 100 000 000 сум.

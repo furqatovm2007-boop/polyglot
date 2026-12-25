@@ -3,7 +3,7 @@ const DICT=@@DICT@@,PREF={lang:'uz',theme:'auto'};try{Object.assign(PREF,JSON.pa
 const L=()=>PREF.lang==='en'?0:1,EN_M=['January','February','March','April','May','June','July','August','September','October','November','December'],RU_M=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'],RU_G=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],UZ_M=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'],MR=UZ_M.join('|');
 const num=x=>+String(x).replace(/\D/g,''),ru=(n,a,b,c)=>{n=num(n);const d=n%10,h=n%100;return d===1&&h!==11?a:d>1&&d<5&&(h<12||h>14)?b:c},en=(n,a)=>num(n)===1?a:a+'s';
 const N='([\\d\\s\\u00a0]+)',RX=(s,e,r)=>[RegExp('^'+s+'$'),e,r];
-const RULES=[
+const RULES=[RX('(\\S+ \\d{4}) uchun (.+\\sso‘m)',(a,b)=>`${tr(b)} towards ${tr(a)}`,(a,b)=>`${tr(b)} в счёт: ${tr(a)}`),
  RX('Salom, (.+)!',a=>`Hello, ${a}!`,a=>`Привет, ${a}!`),
  RX('(\\d+)-filial',a=>`Branch ${a}`,a=>`Филиал ${a}`),
  RX(N+' ta o‘quvchi|'+N+' o‘quvchi',(a,b)=>`${a||b} ${en(a||b,'student')}`,(a,b)=>`${a||b} ${ru(a||b,'ученик','ученика','учеников')}`),
@@ -51,6 +51,7 @@ const RULES=[
  RX('(.+) leveli va undagi kitoblar o‘chadi\\.',a=>`Level ${a} and its books will be deleted.`,a=>`Уровень ${a} и его книги будут удалены.`),
  RX('(.+) levelidan o‘chadi va o‘quvchilarga ko‘rinmaydi\\.',a=>`${a} will be removed from its level and hidden from students.`,a=>`${a}: книга будет удалена с уровня и не видна ученикам.`),
  RX(N+' ta tekshirilmagan',a=>`${a} to grade`,a=>`не проверено: ${a}`),RX(N+' ta topshirilmagan',a=>`${a} to do`,a=>`не сдано: ${a}`),
+ RX('Qisman: (.+)',a=>`Partly: ${a}`,a=>`Частично: ${a}`),RX('(.+) oxirigacha to‘langan',a=>`Paid through ${tr(a)}`,a=>`Оплачено включительно по ${tr(a)}`),RX('Qarz \\+ (\\d+) oy oldindan',a=>`Debt + ${a} ${en(a,'month')} ahead`,a=>`Долг + ${a} мес. вперёд`),
  RX('(.+)-bet',a=>`p. ${a}`,a=>`стр. ${a}`),RX('([\\d,]+) MB',a=>`${a.replace(',','.')} MB`,a=>`${a} МБ`),RX('(\\d+) KB',a=>`${a} KB`,a=>`${a} КБ`),RX('Fayl (\\d+) MB dan oshmasin\\.',a=>`The file must be no larger than ${a} MB.`,a=>`Файл должен быть не больше ${a} МБ.`),
  RX('(.+)\\. O‘quvchining qarzi shunga qarab qayta hisoblanadi\\.',a=>`${tr(a)}. The student's debt will be recalculated.`,a=>`${tr(a)}. Долг ученика будет пересчитан.`)];
 function tr(s){const m=/^([\s·›]*)([\s\S]*?)([\s·›]*)$/.exec(s),x=m[2];if(!x)return s;return m[1]+tr1(x)+m[3]}
