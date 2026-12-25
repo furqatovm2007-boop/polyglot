@@ -686,3 +686,7 @@ Qo‘shildi|Added|Добавлено
 Bu administrator dars beradi. Avval guruhlariga boshqa ustoz tayinlang.|This administrator teaches. First assign another teacher to their groups.|Этот администратор ведёт занятия. Сначала назначьте его группам другого учителя.
 Har bir bola to‘lovidan foiz, %|Percent of each student’s payment, %|Процент от оплаты каждого ученика, %
 Foiz: 40 deb yozsangiz, bola 400 000 so‘m to‘laganda ustozga 160 000 so‘m hisoblanadi.|Percent: if you enter 40 and a student pays 400,000 UZS, the teacher earns 160,000 UZS.|Процент: если указать 40, то при оплате ученика 400 000 сум учителю начислится 160 000 сум.
+Foiz:|Percent:|Процент:
+Guruhlarga alohida foiz|Separate percent per group|Отдельный процент по группам
+Har bir guruhga alohida foiz, %|Separate percent for each group, %|Отдельный процент для каждой группы, %
+Bo‘sh qoldirilgan guruhga yuqoridagi foiz ishlaydi.|Groups left empty use the percent above.|Для пустых групп действует процент, указанный выше.
