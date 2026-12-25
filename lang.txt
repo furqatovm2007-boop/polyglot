@@ -580,8 +580,6 @@ Masalan: Shaxmat, Matematika, Robototexnika. Ochilgan guruhlar o‘zgarmaydi.|Fo
 Kamida bitta fan yozing.|Enter at least one subject.|Укажите хотя бы один предмет.
 50 tagacha fan yozing, har biri 60 belgidan oshmasin.|Up to 50 subjects, 60 characters each.|До 50 предметов, каждый до 60 символов.
 Foiz va har boladan summa shu oyda haqiqatda tushgan to‘lovdan hisoblanadi. Qarzlar tushgan oyida qo‘shiladi.|The percentage and the per-student amount are based on payments actually received this month. Debts count in the month they are paid.|Процент и сумма за ученика считаются по фактически полученным в этом месяце оплатам. Долги учитываются в месяце оплаты.
-Bittasini yoki bir nechtasini yozsa bo‘ladi. Kerak emasini bo‘sh qoldiring.|Use one or several of these. Leave the others empty.|Можно указать одно или несколько условий. Ненужное оставьте пустым.
-Har bir boladan, so‘m|Per student, UZS|За каждого ученика, сум
 Har bir boladan: bola bir oylik to‘lovini to‘liq to‘lasa, shu summa to‘liq beriladi, yarmini to‘lasa, yarmi.|Per student: if a student pays a full month, the teacher gets the full amount; if half, half.|За ученика: если ученик оплатил месяц полностью, учитель получает всю сумму, если половину, то половину.
 To‘langan oyliklar soni:|Monthly fees paid:|Оплачено месяцев:
 Guruhlari|Groups|Группы
@@ -683,11 +681,8 @@ Sizni o‘qituvchilar ro‘yxatiga qo‘shamiz. Keyin o‘zingizga guruh ochasiz
 Qo‘shildi|Added|Добавлено
 Bu administrator dars beradi. Avval guruhlariga boshqa ustoz tayinlang.|This administrator teaches. First assign another teacher to their groups.|Этот администратор ведёт занятия. Сначала назначьте его группам другого учителя.
 Har bir bola to‘lovidan foiz, %|Percent of each student’s payment, %|Процент от оплаты каждого ученика, %
-Foiz: 40 deb yozsangiz, bola 400 000 so‘m to‘laganda ustozga 160 000 so‘m hisoblanadi.|Percent: if you enter 40 and a student pays 400,000 UZS, the teacher earns 160,000 UZS.|Процент: если указать 40, то при оплате ученика 400 000 сум учителю начислится 160 000 сум.
 Foiz:|Percent:|Процент:
 Guruhlarga alohida foiz|Separate percent per group|Отдельный процент по группам
-Har bir guruhga alohida foiz, %|Separate percent for each group, %|Отдельный процент для каждой группы, %
-Bo‘sh qoldirilgan guruhga yuqoridagi foiz ishlaydi.|Groups left empty use the percent above.|Для пустых групп действует процент, указанный выше.
 Boshlanishi|Starts|Начало
 Tugashi|Ends|Конец
 Tugash vaqtini tanlang.|Choose the end time.|Выберите время окончания.
@@ -695,3 +690,19 @@ Tugash vaqti boshlanishidan keyin bo‘lsin.|The end time must be after the star
 Har kuni|Every day|Каждый день
 Dars kunlari|Lesson days|Дни занятий
 Dars kunlarini tanlang.|Choose the lesson days.|Выберите дни занятий.
+Foizli|Percent|Процент
+Oylik to‘lovli|Fixed salary|Оклад
+Har boladan|Per student|За ученика
+Kelishuv turi|Type of agreement|Вид договорённости
+Guruh qo‘shish|Add a group|Добавить группу
+Foiz, %|Percent, %|Процент, %
+Foizni yozing.|Enter the percentage.|Введите процент.
+Summani yozing.|Enter the amount.|Введите сумму.
+Bitta guruh ikki marta tanlangan.|The same group is chosen twice.|Одна группа выбрана дважды.
+Hamma guruhiga yuqoridagi foiz ishlaydi. Biror guruhning foizi boshqacha bo‘lsa, shu yerga qo‘shing.|The percentage above applies to all groups. If a group has a different one, add it here.|Процент выше действует для всех групп. Если у какой-то группы он другой, добавьте её здесь.
+Guruhlar va bolalar soni qancha bo‘lsa ham, har oy shu summa hisoblanadi.|The same amount every month, whatever the number of groups and students.|Каждый месяц одна и та же сумма, сколько бы ни было групп и учеников.
+Har bir boladan ustozga, so‘m|To the teacher per student, UZS|Учителю за каждого ученика, сум
+Bu ustozga beriladigan summa, kurs narxi emas.|This is what the teacher gets, not the course price.|Это сумма для учителя, а не цена курса.
+Bola 600 000 so‘m to‘lasa, ustozga:|If a student pays 600 000 UZS, the teacher gets:|Если ученик платит 600 000 сум, учителю:
+Shunday 10 ta bola to‘lasa:|If 10 such students pay:|Если заплатят 10 таких учеников:
+Hozir bir nechta shart birga yozilgan va ustma-ust qo‘shilyapti. Bittasini tanlab saqlang.|Several terms are set and are being added together. Choose one and save.|Сейчас записано несколько условий, и они складываются. Выберите одно и сохраните.
