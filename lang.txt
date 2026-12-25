@@ -690,3 +690,7 @@ Foiz:|Percent:|Процент:
 Guruhlarga alohida foiz|Separate percent per group|Отдельный процент по группам
 Har bir guruhga alohida foiz, %|Separate percent for each group, %|Отдельный процент для каждой группы, %
 Bo‘sh qoldirilgan guruhga yuqoridagi foiz ishlaydi.|Groups left empty use the percent above.|Для пустых групп действует процент, указанный выше.
+Boshlanishi|Starts|Начало
+Tugashi|Ends|Конец
+Tugash vaqtini tanlang.|Choose the end time.|Выберите время окончания.
+Tugash vaqti boshlanishidan keyin bo‘lsin.|The end time must be after the start time.|Время окончания должно быть позже начала.
