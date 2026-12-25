@@ -534,3 +534,23 @@ Bu to‘lov avval yozilgan|This payment is already recorded|Этот платё�
 Shu o‘quvchidan shu sanada xuddi shu summa allaqachon qabul qilingan. Bu boshqa, ikkinchi to‘lov bo‘lsagina davom eting.|The same amount from this student on this date is already recorded. Continue only if this is a different, second payment.|От этого ученика на эту дату уже принята точно такая же сумма. Продолжайте, только если это другой, второй платёж.
 Ikkinchi to‘lov, yozilsin|Second payment, record it|Это второй платёж, записать
 Summa 1 so‘mdan 100 000 000 so‘mgacha bo‘lsin.|The amount must be between 1 and 100,000,000 so‘m.|Сумма должна быть от 1 до 100 000 000 сум.
+Narxlar|Prices|Цены
+Narxni o‘zgartirish|Change price|Изменить цену
+Hamma levelga bir xil narx. Guruh ochganda va o‘quvchi qo‘shganda dastur narxni shu yerdan oladi, chegirmani o‘zi hisoblaydi.|One price for all levels. New groups and students take the price from here, and the discount is calculated automatically.|Одна цена для всех уровней. При создании группы и добавлении ученика цена берётся отсюда, скидка считается автоматически.
+Har bir levelning narxi alohida. Guruh ochganda va o‘quvchi qo‘shganda dastur narxni shu yerdan oladi, chegirmani o‘zi hisoblaydi.|Each level has its own price. New groups and students take the price from here, and the discount is calculated automatically.|У каждого уровня своя цена. При создании группы и добавлении ученика цена берётся отсюда, скидка считается автоматически.
+Narx hali kiritilmagan. Avval narxni kiriting, keyin guruh oching.|No price yet. Enter the price first, then create a group.|Цена ещё не указана. Сначала укажите цену, затем создайте группу.
+Kiritilmagan|Not set|Не указана
+Yangi narx keyingi oydan hisoblanadi, yozilgan oylar o‘zgarmaydi. Shu oyda yangi qo‘shilgan o‘quvchiga yangi narx darrov yoziladi.|The new price applies from next month; months already charged do not change. A student added this month is charged the new price right away.|Новая цена действует со следующего месяца, уже начисленные месяцы не меняются. Ученику, добавленному в этом месяце, сразу начисляется новая цена.
+Narx turi|Price type|Тип цены
+Hamma levelga bir xil|Same for all levels|Одинаковая для всех уровней
+Har bir levelga alohida|Separate for each level|Отдельная для каждого уровня
+Ota-onalarga Telegram xabari|Telegram message to parents|Сообщение родителям в Telegram
+Xabar matni|Message text|Текст сообщения
+Xabarga yangi narxlar va har bir bolaning chegirma bilan to‘lovi o‘zi qo‘shiladi.|The new prices and each child's fee with the discount are added to the message automatically.|Новые цены и сумма для каждого ребёнка с учётом скидки добавятся в сообщение автоматически.
+Guruhi bor hamma levelga narx yozing.|Enter a price for every level that has a group.|Укажите цену для каждого уровня, где есть группа.
+Narx o‘zgarmadi.|The price has not changed.|Цена не изменилась.
+Xabar matnini yozing.|Write the message text.|Напишите текст сообщения.
+Narx saqlandi|Price saved|Цена сохранена
+Bu levelning narxi kiritilmagan. Bosh admin uni “Narxlar” bo‘limida kiritadi.|This level has no price. The chief admin sets it in “Prices”.|Для этого уровня не указана цена. Главный админ указывает её в разделе «Цены».
+Bu levelning narxi kiritilmagan.|This level has no price.|Для этого уровня не указана цена.
+Oylik narx:|Monthly price:|Цена в месяц:

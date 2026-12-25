@@ -16,5 +16,6 @@ begin
   insert into polyglot.att values(x.gid,x.d,x.sid,v); if v<>'a' then perform polyglot.set_coin(x.sid,'a|'||x.gid||'|'||x.d,(ru->>v)::int,case v when 'p' then 'Darsga keldi' else 'Darsga kechikib keldi' end,x.d);
    n:=case when x.no%7=3 then 40+q*2 else 66+(x.no*11+q*5)%35 end; insert into polyglot.grades values(x.gid,x.d,x.sid,n); perform polyglot.set_coin(x.sid,'b|'||x.gid||'|'||x.d,(ru->>polyglot.five(n))::int,n||' ball ('||polyglot.five(n)||' baho)',x.d); end if; end loop;
  insert into polyglot.items(emoji,name,price,stock) values('🖊️','Ruchka',20,50),('📓','Daftar',40,30),('📚','Ingliz tilida kitob',150,8),('🥤','Termokrujka',250,5),('👕','Futbolka',400,4),('🎧','Quloqchin',900,1);
- update polyglot.settings set demo=true where one;
+ update polyglot.levels l set price=(select max(price) from polyglot.groups where level_id=l.id and price>0) where exists(select 1 from polyglot.groups where level_id=l.id and price>0);
+ update polyglot.settings set demo=true,prices=prices||'{"mode":"level"}' where one;
 end $$;
