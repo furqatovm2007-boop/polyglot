@@ -1,4 +1,4 @@
--- Polyglot: baza. PostgreSQL 14+ (o'z serveringiz yoki Supabase) uchun bir xil.
+-- Smart Step School: baza. PostgreSQL 14+ (o'z serveringiz yoki Supabase) uchun bir xil.
 create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
 do $$ begin if not exists(select 1 from pg_roles where rolname='anon') then create role anon nologin; end if; end $$;
@@ -9,7 +9,7 @@ set search_path=polyglot,extensions,pg_temp;
 create function uid() returns text language sql volatile as $$ select replace(gen_random_uuid()::text,'-','') $$;
 create function today() returns date language sql stable as $$ select (now() at time zone 'Asia/Tashkent')::date $$;
 
-create table settings(one bool primary key default true check(one),rules jsonb not null,nop jsonb not null,demo bool not null default false);
+create table settings(one bool primary key default true check(one),rules jsonb not null,nop jsonb not null,demo bool not null default false,school_name text not null default 'Smart Step School',tagline text not null default 'Success Starts From Us',founder text not null default 'Parvina Khursandovna');
 insert into settings values(true,'{"h5":5,"h4":3,"h3":1,"h2":0,"p":5,"l":2,"5":10,"4":6,"3":3,"2":0}','{"same":1500,"stair":1000,"half":700,"pair":500,"triple":300,"tail":150,"plain":100}');
 create table accounts(login text primary key check(login ~ '^[a-z0-9._-]{3,40}$'),pass text not null,role text not null check(role in('admin','teacher','student')),ref text not null,unique(role,ref));
 create table sessions(token bytea primary key,role text not null,ref text not null,expires timestamptz not null);

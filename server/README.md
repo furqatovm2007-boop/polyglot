@@ -1,4 +1,4 @@
-# Polyglot: o'z serveringizga o'rnatish (masalan, Toshkentda)
+# Smart Step School: o'z serveringizga o'rnatish (masalan, Toshkentda)
 Kerak: Linux server, PostgreSQL 14+, Node.js 18+, HTTPS uchun domen.
 
     createdb polyglot

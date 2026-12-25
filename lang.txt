@@ -311,7 +311,6 @@ Yangi qiymat keyin qo‘yiladigan davomat va baholarga ta’sir qiladi.|New valu
 Yangi sovg‘a|New gift|Новый подарок
 Yopish|Close|Закрыть
 Zaxira nusxa|Backup|Резервная копия
-Polyglot boshqaruv|Polyglot|Polyglot
 Til va ko‘rinish|Language and appearance|Язык и оформление
 Til|Language|Язык
 Fon|Background|Фон
