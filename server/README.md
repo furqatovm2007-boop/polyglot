@@ -16,7 +16,7 @@ Kerak: Linux server, PostgreSQL 14+, Node.js 18+, HTTPS uchun domen.
 - Bulutdan ko'chirish: `pg_dump --schema=polyglot`, so'ng `psql` bilan tiklash; `public.polyglot_*` funksiyalari schema.sql oxirida.
 
 ## Kitoblar va uy vazifasi fayllari
-- Jadvallar: `levels`, `level_materials`, `homework_assignments`, `homework_submissions`, `files`; `groups.level_id` levelga ulangan.
+- Jadvallar: `levels`, `level_materials`, `homework_assignments`, `homework_submissions`, `files`; `groups.level_id` levelga ulangan. Dars jurnali: `lessons` (guruh, sana, mavzu, kitob beti, fayl).
 - Ruxsat: hamma jadvalda RLS yoqilgan va siyosat yo'q, ya'ni to'g'ridan-to'g'ri kirish yopiq. Dastur Supabase Auth emas, o'z login-tokeni bilan ishlaydi, shuning uchun qatorlar `sees_level`, `sees_hw`, `sees_file`, `runs_group` funksiyalarida tekshiriladi.
 - O'z serveringizda fayllar `FILES_DIR` papkasida turadi (standart: `server/files`), uni ham zaxiralang. Egasiz fayllar o'chishi uchun: `grant execute on function public.polyglot_files_gc(text[]) to anon` (`anon` ga faqat server.js ulansin).
 - nginx'da `client_max_body_size 50m;` qo'ying.

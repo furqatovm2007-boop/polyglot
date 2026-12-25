@@ -505,3 +505,19 @@ Kalitni saqlash to‘lovni o‘zi yoqmaydi. Avval ulab, sinab ko‘rish kerak.|S
 Kalitni o‘chirish|Delete key|Удалить ключ
 Hamma katakni to‘ldiring.|Fill in all fields.|Заполните все поля.
 Kalit yoki ID noto‘g‘ri yozilgan.|The key or ID is not written correctly.|Ключ или ID указан неверно.
+Darslar|Lessons|Уроки
+Guruhni tanlang: har birining mavzulari va uy vazifalari alohida.|Choose a group: each has its own topics and homework.|Выберите группу: у каждой свои темы и домашние задания.
+Bugun dars bor|Lesson today|Сегодня урок
+‹ Guruhlar|‹ Groups|‹ Группы
+Mavzu qo‘shish|Add topic|Добавить тему
+Rejada|Planned|В плане
+Dars mavzusi|Lesson topic|Тема урока
+Hali mavzu ham, uy vazifasi ham yo‘q.|No topics or homework yet.|Пока нет ни тем, ни домашних заданий.
+Mavzuni tahrirlash|Edit topic|Изменить тему
+Yangi mavzu|New topic|Новая тема
+Mavzu|Topic|Тема
+Dars sanasi|Lesson date|Дата урока
+Mavzu nomini yozing.|Enter the topic name.|Введите название темы.
+Mavzuni o‘chirish|Delete topic|Удалить тему
+Mavzu va unga qo‘shilgan fayl o‘chadi. Uy vazifalari qoladi.|The topic and its file will be deleted. Homework stays.|Тема и её файл будут удалены. Домашние задания останутся.
+Mavzu topilmadi.|Topic not found.|Тема не найдена.
