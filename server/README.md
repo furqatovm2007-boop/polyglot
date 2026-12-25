@@ -21,3 +21,8 @@ Kerak: Linux server, PostgreSQL 14+, Node.js 18+, HTTPS uchun domen.
 - O'z serveringizda fayllar `FILES_DIR` papkasida turadi (standart: `server/files`), uni ham zaxiralang. Egasiz fayllar o'chishi uchun: `grant execute on function public.polyglot_files_gc(text[]) to anon` (`anon` ga faqat server.js ulansin).
 - nginx'da `client_max_body_size 50m;` qo'ying.
 - Supabase'da fayllar yopiq `level-books` va `homework-files` bucketlarida, havolani `supabase/functions/polyglot-files` beradi (`verify_jwt` o'chiq, chunki tokenni baza tekshiradi).
+
+## Telegram xabarlari
+- `att` va `grades` triggerlari `tg_queue` ga yozadi, `supabase/functions/polyglot-telegram` yuboradi. Har daqiqada `supabase/telegram_cron.sql` dagi vazifa tekshiradi.
+- Token faqat Edge Function'ning `TELEGRAM_BOT_TOKEN` maxfiy sozlamasida turadi. Token almashsa: sozlamani yangilang va dasturda Sozlamalar > Telegram xabarlari > "Qayta ulash" ni bosing.
+- Bu qism hozircha faqat Supabase'da ishlaydi, `server.js` da yo'q.
