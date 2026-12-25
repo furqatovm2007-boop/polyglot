@@ -27,5 +27,6 @@ Kerak: Linux server, PostgreSQL 14+, Node.js 18+, HTTPS uchun domen.
 
 ## Telegram xabarlari
 - `att` va `grades` triggerlari `tg_queue` ga yozadi, `supabase/functions/polyglot-telegram` yuboradi. Har daqiqada `supabase/telegram_cron.sql` dagi vazifa tekshiradi.
+- Ustozlar `tt_links`, `tt_chats`, `tt_queue` orqali: ustoz “Oyligim” sahifasidan o'zi ulanadi, unga bugungi darslar, topshirilgan vazifalar, ertangi imtihon va oylik xabari boradi. Raqamlash `tg_queue` bilan umumiy.
 - Token faqat Edge Function'ning `TELEGRAM_BOT_TOKEN` maxfiy sozlamasida turadi. Token almashsa: sozlamani yangilang va dasturda Sozlamalar > Telegram xabarlari > "Qayta ulash" ni bosing.
 - Bu qism hozircha faqat Supabase'da ishlaydi, `server.js` da yo'q.

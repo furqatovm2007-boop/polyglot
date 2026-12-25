@@ -1,4 +1,4 @@
-// Telegram bot: ota-onani o'quvchiga ulaydi va navbatdagi xabarlarni yuboradi. Token faqat TELEGRAM_BOT_TOKEN maxfiy sozlamasida.
+// Telegram bot: ota-onani o'quvchiga, ustozni o'ziga ulaydi va navbatdagi xabarlarni yuboradi. Token faqat TELEGRAM_BOT_TOKEN maxfiy sozlamasida.
 import './xlsx.js';
 const XL=(globalThis as any).XL;
 const U=Deno.env.get('SUPABASE_URL')!,K=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,T=(Deno.env.get('TELEGRAM_BOT_TOKEN')||'').trim();
@@ -21,8 +21,9 @@ async function update(u:any){const m=u?.message;if(!m?.chat||m.chat.type!=='priv
  if(t==='/stop'){await db('stop',{chat:c});await say(c,'Xabarlar to‘xtatildi. Qayta ulash uchun markazdan yangi havola oling.');return}
  const hi=`Assalomu alaykum${m.from?.first_name?', '+m.from.first_name:''}! 👋\nSmart Step School botiga xush kelibsiz!`;
  if(s?.[1]){const r=await db('start',{chat:c,code:s[1],from:[m.from?.first_name,m.from?.last_name].filter(Boolean).join(' ')});if(r.owner){await say(c,hi+'\n\n✅ Ulandi: haftalik zaxira nusxa.\nHozir birinchi fayl keladi, keyin har hafta bittadan.\n\nTo‘xtatish: /stop');await backup();return}
+  if(r.teacher){await say(c,`${hi}\n\n✅ Ulandi: ${r.teacher}, ustoz\n\nEndi shu yerga xabar keladi:\n📅 ertalab bugungi darslaringiz\n📝 o‘quvchilar uy vazifasini topshirsa\n⏰ ertaga imtihon bo‘lsa\n💰 oyligingiz berilsa\n\nXabarlar 8:00 dan 21:00 gacha keladi. Darslaringizga omad! 🎓\n\nTo‘xtatish: /stop`);return}
   await say(c,r.name?`${hi}\n\n✅ Ulandi: ${r.name}\n\nEndi farzandingizning o‘qishidan doim xabardor bo‘lasiz:\n📅 darsga kelmasa\n📘 baho olsa\n📝 uy vazifasi yoki test berilsa\n🎓 imtihon belgilansa va natijasi chiqsa\n💰 to‘lov qabul qilinsa yoki qarz bo‘lsa\n\nXabarlar 8:00 dan 21:00 gacha keladi.\nBizga ishonganingiz uchun rahmat! ❤️\n\nTo‘xtatish: /stop`:hi+'\n\nAfsuski, bu havola eskirgan yoki ishlatilgan. Markazdan yangi havola so‘rang, darrov ulab beramiz.');return}
- const l=await db('info',{chat:c}),on=l.length?`✅ Siz ulangansiz: ${l.join(', ')}`:'Farzandingiz haqida xabar olish uchun markazdan ulanish havolasini so‘rang.';
+ const l=await db('info',{chat:c}),on=l.length?`✅ Siz ulangansiz: ${l.join(', ')}`:'Farzandingiz haqida xabar olish uchun markazdan ulanish havolasini so‘rang.\nUstoz bo‘lsangiz, saytda “Oyligim” sahifasidan ulaning.';
  await say(c,s?`${hi}\n\n${on}${l.length?'\n\nYangi xabar bo‘lsa, shu yerga yozamiz.\nTo‘xtatish: /stop':'\n\nBu yerda siz farzandingizning davomati, baholari, vazifalari va to‘lovlaridan xabardor bo‘lib turasiz.'}`:`Bu bot faqat xabar yuboradi, savollarga javob bera olmaydi. Savolingiz bo‘lsa, markazga murojaat qiling.\n\n${on}`)}
 async function setup(){const m=await tg('getMe');if(!m.ok)return{error:'Telegram tokenni qabul qilmadi. Tokenni tekshiring.'};
  const w=await tg('setWebhook',{url:U.replace(/^http:/,'https:')+'/functions/v1/polyglot-telegram',secret_token:await key(),allowed_updates:['message']});if(!w.ok)return{error:'Bot ulanmadi. Qayta urinib ko‘ring.'};

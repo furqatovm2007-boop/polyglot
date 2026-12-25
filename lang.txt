@@ -858,3 +858,12 @@ Bu yerda darsdagi baholarning o‘rtachasi hisobga olinadi.|This is the average 
 Sizning o‘rtacha balingiz|Your average|Ваш средний балл
 Yakuniy ball nimadan yig‘iladi|What the final score is made of|Из чего складывается итоговый балл
 Muddatida topshirilmagan vazifa va test 0 ball bo‘ladi.|Homework and tests not submitted on time get 0 points.|Домашние задания и тесты, не сданные в срок, получают 0 баллов.
+Telegramingiz ulangan.|Your Telegram is connected.|Ваш Telegram подключён.
+Telegramingiz hali ulanmagan.|Your Telegram is not connected yet.|Ваш Telegram ещё не подключён.
+Botga ertalab bugungi darslaringiz, topshirilgan uy vazifalari, ertangi imtihon va oyligingiz berilgani haqida xabar keladi.|The bot will tell you about today’s lessons in the morning, submitted homework, tomorrow’s exams and salary payments.|Бот сообщит утром о сегодняшних уроках, о сданных заданиях, завтрашних экзаменах и выплате зарплаты.
+Boshqa Telegramga ulash|Connect another Telegram|Подключить другой Telegram
+Bu havolani o‘zingizning Telegramingizda oching va Start ni bosing.|Open this link in your own Telegram and tap Start.|Откройте эту ссылку в своём Telegram и нажмите Start.
+Havolani hech kimga yubormang: kim ochsa, oyligingiz haqidagi xabar o‘shanga boradi. U 1 kun ishlaydi. Ulagach, sahifani yangilang.|Don’t send this link to anyone: whoever opens it will get messages about your salary. It works for 1 day. After connecting, refresh the page.|Никому не отправляйте ссылку: кто её откроет, тот получит сообщения о вашей зарплате. Она действует 1 день. После подключения обновите страницу.
+Darslar, vazifalar va oylik haqidagi xabarlar endi kelmaydi.|You will no longer get messages about lessons, homework and salary.|Сообщения об уроках, заданиях и зарплате больше не будут приходить.
+Ustozlar o‘zi ulanadi: “Oyligim” sahifasidagi “Telegramga ulash” orqali.|Teachers connect themselves: “Connect Telegram” on the “My pay” page.|Учителя подключаются сами: «Подключить Telegram» на странице «Моя зарплата».
+Telegram bot hali ulanmagan. Bosh adminga ayting.|The Telegram bot is not connected yet. Tell the chief admin.|Telegram-бот ещё не подключён. Скажите главному админу.
