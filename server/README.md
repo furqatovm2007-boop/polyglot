@@ -12,7 +12,9 @@ Kerak: Linux server, PostgreSQL 14+, Node.js 18+, HTTPS uchun domen.
 
 - `demo.sql` ixtiyoriy: o'ylab topilgan namuna ma'lumotlar.
 - Oldiga nginx yoki Caddy qo'yib HTTPS yoqing. HTTPS'siz ishlatmang.
-- Har kungi nusxa (cron): `pg_dump -Fc polyglot > /backup/polyglot-$(date +%F).dump`
+- Har kungi nusxa (cron): `pg_dump -Fc polyglot > /backup/polyglot-$(date +%F).dump` va `psql -d polyglot -c "select polyglot.backup_make('auto')"` (dasturdagi Sozlamalar > Zaxira nusxa uchun; Supabase'da `supabase/backup_cron.sql`).
+- Dasturdan yuklab olingan nusxa faylini yangi bazada ham tiklasa bo'ladi: bosh admin bo'lib kiring, Sozlamalar > Zaxira nusxa > Fayldan tiklash. Kitob va vazifa fayllari (PDF, audio) nusxaga kirmaydi.
+- Yangi jadval qo'shsangiz, uni `polyglot.backup_tables()` ga ham yozing.
 - Bulutdan ko'chirish: `pg_dump --schema=polyglot`, so'ng `psql` bilan tiklash; `public.polyglot_*` funksiyalari schema.sql oxirida.
 
 ## Kitoblar va uy vazifasi fayllari

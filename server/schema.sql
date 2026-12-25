@@ -713,3 +713,62 @@ do $$ declare x text; begin
 
 insert into branches(name,address) select i||'-filial',case i when 1 then 'Gagarin 86' else '' end from generate_series(1,11) i;
 reset search_path;
+
+-- ===== Zaxira nusxa =====
+-- Hamma jadval bitta JSON'da, bazaning yopiq jadvalida. Kirmaydi: Click/Payme kalitlari, sessiyalar, bosh admin paroli, fayllarning o'zi (PDF, audio).
+create table polyglot.backups(id text primary key default polyglot.uid(),at timestamptz not null default now(),kind text not null check(kind in('auto','manual','before')),n jsonb not null,size int not null,saved timestamptz,data jsonb not null);
+create index on polyglot.backups(kind,at);
+alter table polyglot.backups enable row level security;
+-- Tartib muhim: avval bog'langan jadvallar. Yangi jadval qo'shilsa, shu ro'yxatga ham yozing.
+create function polyglot.backup_tables() returns text[] language sql immutable as $$ select array['branches','teachers','levels','admins','accounts','groups','nos','students','enroll','trials','charges','payments','pay_parts','att','grades','coins','items','orders','deleted','files','level_materials','lessons','homework_assignments','homework_submissions','teacher_pay','salaries','expenses','tg_chats'] $$;
+create function polyglot.backup_dump() returns jsonb language plpgsql stable set search_path=polyglot,extensions,pg_temp as $$ declare t text; r jsonb; o jsonb:='{}'; begin
+ foreach t in array backup_tables() loop execute format('select coalesce(jsonb_agg(to_jsonb(x)),''[]'') from polyglot.%I x%s',t,case t when 'accounts' then ' where ref<>''admin''' else '' end) into r; o:=o||jsonb_build_object(t,r); end loop;
+ return jsonb_build_object('app','smart-step','v',1,'at',now(),'no',(select last_value from no_seq),'settings',(select to_jsonb(s) from settings s),'tables',o); end $$;
+create function polyglot.backup_make(k text) returns text language plpgsql set search_path=polyglot,extensions,pg_temp as $$ declare d jsonb; i text; begin
+ if k='auto' and exists(select 1 from backups where kind='auto' and(at at time zone 'Asia/Tashkent')::date=today()) then return null; end if;
+ d:=backup_dump();
+ insert into backups(kind,n,size,data,at) values(k,jsonb_build_object('students',jsonb_array_length(d->'tables'->'students'),'payments',jsonb_array_length(d->'tables'->'payments')),octet_length(d::text),d,clock_timestamp()) returning id into i;
+ -- Saqlash muddati: har kungi 14 kun, oyning 1-kunidagisi yarim yil, qo'lda olingan oxirgi 10 ta, tiklashdan oldingi oxirgi 5 ta
+ delete from backups b where kind='auto' and at<now()-(case when extract(day from at at time zone 'Asia/Tashkent')=1 then 190 else 14 end)*interval '1 day';
+ delete from backups b where kind<>'auto' and(select count(*) from backups c where c.kind=b.kind and c.at>b.at)>=case b.kind when 'manual' then 10 else 5 end;
+ return i; end $$;
+create function polyglot.backup_restore(d jsonb) returns void language plpgsql set search_path=polyglot,extensions,pg_temp as $$ declare t text; c text; q jsonb; k int; begin
+ if d->>'app' is distinct from 'smart-step' or d->>'v' is distinct from '1' or jsonb_typeof(d->'tables'->'students') is distinct from 'array' or jsonb_typeof(d->'tables'->'branches') is distinct from 'array' or jsonb_typeof(d->'settings') is distinct from 'object' then perform err('Bu fayl zaxira nusxa emas yoki buzilgan.'); end if;
+ perform backup_make('before');
+ select coalesce(jsonb_agg(to_jsonb(x)),'[]') into q from tg_queue x where sent_at is not null;
+ foreach t in array backup_tables() loop execute format('alter table polyglot.%I disable trigger user',t); end loop;
+ execute 'truncate polyglot.tg_queue,polyglot.tg_links,polyglot.'||(select string_agg(quote_ident(x),',polyglot.') from unnest(backup_tables()) x where x not in('accounts','files'));
+ delete from accounts where ref<>'admin';
+ foreach t in array backup_tables() loop
+  if jsonb_typeof(d->'tables'->t)='array' and jsonb_array_length(d->'tables'->t)>0 then
+   -- Faqat ikkalasida bor ustunlar: eski nusxa yangi ustun qo'shilgandan keyin ham tiklanadi
+   select string_agg(quote_ident(attname),',') into c from pg_attribute where attrelid=('polyglot.'||quote_ident(t))::regclass and attnum>0 and not attisdropped and d->'tables'->t->0 ? attname;
+   execute format('insert into polyglot.%1$I(%2$s) select %2$s from jsonb_populate_recordset(null::polyglot.%1$I,$1)%3$s',t,c,case when t in('files','accounts') then ' on conflict do nothing' else '' end) using d->'tables'->t;
+   get diagnostics k=row_count; if t not in('files','accounts') and k<>jsonb_array_length(d->'tables'->t) then raise exception 'backup % %',t,k; end if;
+  end if;
+  execute format('alter table polyglot.%I enable trigger user',t); end loop;
+ select string_agg(quote_ident(attname),',') into c from pg_attribute where attrelid='polyglot.settings'::regclass and attnum>0 and not attisdropped and attname not in('one','tg') and d->'settings' ? attname;
+ execute format('update polyglot.settings set (%1$s)=(select %1$s from jsonb_populate_record(null::polyglot.settings,$1)) where one',c) using d->'settings';
+ update settings set tg=tg||coalesce(d->'settings'->'tg','{}')||jsonb_build_object('bot',tg->>'bot') where one;
+ -- Yuborilgan xabarlar qayta ketmasligi uchun
+ insert into tg_queue select x.* from jsonb_populate_recordset(null::tg_queue,q) x where exists(select 1 from students where id=x.student_id);
+ perform setval('no_seq',greatest((select last_value from no_seq),coalesce((d->>'no')::bigint,1)));
+ perform setval('branches_ord_seq',coalesce((select max(ord) from branches),0)+1,false),setval('levels_ord_seq',coalesce((select max(ord) from levels),0)+1,false),setval('trials_id_seq',coalesce((select max(id) from trials),0)+1,false),setval('deleted_id_seq',coalesce((select max(id) from deleted),0)+1,false);
+end $$;
+create function public.polyglot_backup(p_token text,p_op text,p_data jsonb default '{}') returns jsonb language plpgsql security definer set search_path=polyglot,extensions,pg_temp set statement_timeout='60s' as $$ declare s sessions; d jsonb; i text:=p_data->>'id'; begin
+ select * into s from sessions where token=digest(coalesce(p_token,''),'sha256') and expires>now();
+ if s.role is null then return jsonb_build_object('error','SESSION'); end if;
+ if s.role<>'admin' or s.ref<>'admin' then perform err('Buni faqat bosh admin qila oladi.'); end if;
+ if p_op='make' then perform backup_make('manual');
+ elsif p_op='get' then update backups set saved=now() where id=i returning data into d; if d is null then perform err('Nusxa topilmadi.'); end if; return jsonb_build_object('result',d);
+ elsif p_op='restore' then
+  if i is not null then select data into d from backups where id=i; if d is null then perform err('Nusxa topilmadi.'); end if; else d:=p_data->'file'; end if;
+  begin perform backup_restore(d); exception when raise_exception then if sqlerrm like 'backup %' then raise log '%',sqlerrm; perform err('Nusxani tiklab bo‘lmadi. Hech narsa o‘zgarmadi.'); end if; raise;
+   when others then raise log 'backup_restore: %',sqlerrm; perform err('Nusxani tiklab bo‘lmadi. Hech narsa o‘zgarmadi.'); end;
+  delete from sessions where token<>s.token; perform ensure_charges();
+ elsif p_op<>'list' then perform err('Noma’lum amal.'); end if;
+ return jsonb_build_object('result',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'at',at,'date',(at at time zone 'Asia/Tashkent')::date,'time',to_char(at at time zone 'Asia/Tashkent','HH24:MI'),'kind',kind,'n',n,'size',size,'saved',saved) order by at desc),'[]') from backups))||case when p_op='restore' then jsonb_build_object('state',state(s.role,s.ref)) else '{}' end; end $$;
+do $$ declare x text; begin
+ revoke all on all functions in schema polyglot from public;
+ foreach x in array array['public','authenticated','service_role'] loop if x='public' or exists(select 1 from pg_roles where rolname=x) then execute 'revoke all on function public.polyglot_backup(text,text,jsonb) from '||x; end if; end loop;
+ grant execute on function public.polyglot_backup(text,text,jsonb) to anon; end $$;

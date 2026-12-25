@@ -638,3 +638,24 @@ Soliq|Taxes|Налоги
 Boshqa|Other|Другое
 Summa 1 so‘mdan 1 000 000 000 so‘mgacha bo‘lsin.|The amount must be from 1 to 1,000,000,000 UZS.|Сумма должна быть от 1 до 1 000 000 000 сум.
 Ustozlar oyligini bu yerga yozmang, dastur uni o‘zi hisoblaydi. “Xodimlar” administrator, farrosh va boshqalar uchun.|Do not enter teacher pay here; the app calculates it. “Staff” is for administrators, cleaners and others.|Не вносите сюда зарплату учителей, программа считает её сама. «Персонал»: администраторы, уборщики и другие.
+Baza har kecha o‘zi nusxalanadi. Haftada bir marta oxirgi nusxani kompyuteringizga ham yuklab oling: baza butunlay yo‘qolsa, shu fayldan tiklanadi.|The database is backed up automatically every night. Once a week, also download the latest backup to your computer: if the database is ever lost completely, it can be restored from that file.|База копируется автоматически каждую ночь. Раз в неделю скачивайте последнюю копию на компьютер: если база будет полностью потеряна, её можно восстановить из этого файла.
+Avtomatik|Automatic|Автоматически
+Qo‘lda olingan|Made by hand|Создана вручную
+Tiklashdan oldingi holat|State before a restore|Состояние до восстановления
+Oxirgi 2 kunda avtomatik nusxa olinmagan.|No automatic backup was made in the last 2 days.|За последние 2 дня автоматической копии не было.
+Oxirgi 7 kunda nusxa kompyuterga yuklab olinmagan.|No backup has been downloaded in the last 7 days.|За последние 7 дней копию не скачивали.
+Hali nusxa yo‘q. Birinchisi bugun kechasi olinadi.|No backups yet. The first one will be made tonight.|Копий пока нет. Первая будет сделана этой ночью.
+Hammasini ko‘rsatish|Show all|Показать все
+Hozir nusxa olish|Back up now|Создать копию сейчас
+Fayldan tiklash|Restore from file|Восстановить из файла
+Nusxa olindi|Backup made|Копия создана
+Faylda o‘quvchilarning ismi, telefoni va to‘lovlari bor. Uni hech kimga yubormang. Kitob va vazifa fayllari (PDF, audio) nusxaga kirmaydi.|The file contains students’ names, phone numbers and payments. Do not send it to anyone. Book and homework files (PDF, audio) are not included.|В файле имена, телефоны и платежи учеников. Никому его не отправляйте. Файлы книг и заданий (PDF, аудио) в копию не входят.
+Fayl yuklab olindi|File downloaded|Файл скачан
+Tiklash|Restore|Восстановить
+Nusxani tiklash|Restore backup|Восстановление копии
+Shu nusxadan keyin kiritilgan to‘lov, davomat, baho va o‘quvchilar yo‘qoladi. Bosh admin paroli o‘zgarmaydi, qolganlar qaytadan kiradi.|Payments, attendance, grades and students added after this backup will be lost. The main admin’s password stays the same; everyone else must log in again.|Платежи, посещаемость, оценки и ученики, добавленные после этой копии, пропадут. Пароль главного администратора не изменится, остальным нужно войти заново.
+Hozirgi holatning nusxasi avval o‘zi olinadi, xato bo‘lsa, orqaga qaytarasiz.|A backup of the current state is made first, so you can go back if this was a mistake.|Сначала автоматически создаётся копия текущего состояния, при ошибке можно вернуться.
+Nusxa tiklandi|Backup restored|Копия восстановлена
+Bu fayl zaxira nusxa emas yoki buzilgan.|This file is not a backup or is damaged.|Этот файл не является копией или повреждён.
+Nusxa topilmadi.|Backup not found.|Копия не найдена.
+Nusxani tiklab bo‘lmadi. Hech narsa o‘zgarmadi.|The backup could not be restored. Nothing was changed.|Не удалось восстановить копию. Ничего не изменилось.
