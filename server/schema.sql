@@ -77,9 +77,11 @@ create function set_coin(s text,k text,n int,rs text,dt date) returns void langu
 -- Narx bitta joyda: hamma levelga bir xil (settings.prices.one) yoki har levelga alohida (levels.price). groups.price shundan to'ldiriladi
 create function polyglot.price_for(l text) returns int language sql stable as $$ select nullif(case when prices->>'mode'='level' then(select price from polyglot.levels where id=l) else(prices->>'one')::int end,0) from polyglot.settings $$;
 create function polyglot.fee(s text) returns int language sql stable as $$ select round(g.price*(100-z.discount)/100.0)::int from polyglot.students z join polyglot.groups g on g.id=z.group_id where z.id=s and z.active and not z.trial $$;
+-- Oy o'rtasida boshlasa, birinchi oyda faqat qolgan kunlar (boshlagan kuni ham kiradi), 1000 so'mgacha yaxlitlanadi. Dasturdagi part bilan bir xil
+create function polyglot.part(a int,d date,m text) returns int language sql stable as $$ select case when to_char(d,'YYYY-MM')=m and extract(day from d)>1 then(round(a::numeric*(k-extract(day from d)::int+1)/k/1000)*1000)::int else a end from(select extract(day from date_trunc('month',d)+interval '1 month -1 day')::int k)z $$;
 -- Oylik hisob bir marta yoziladi, keyin narx o'zgarsa eski oylar o'zgarmaydi
 create function ensure_charges() returns void language sql as $$
- insert into polyglot.charges select s.id,to_char(m,'YYYY-MM'),round(g.price*(100-s.discount)/100.0)
+ insert into polyglot.charges select s.id,to_char(m,'YYYY-MM'),polyglot.part(round(g.price*(100-s.discount)/100.0)::int,s.active_from,to_char(m,'YYYY-MM'))
  from polyglot.students s join polyglot.groups g on g.id=s.group_id cross join lateral generate_series(date_trunc('month',s.active_from::timestamp),date_trunc('month',polyglot.today()::timestamp),'1 month') m
  where s.active and not s.trial and not exists(select 1 from polyglot.charges c where c.student_id=s.id and c.month=to_char(m,'YYYY-MM')) on conflict do nothing $$;
 create function balance(s text) returns int language sql stable as $$ select (coalesce((select sum(amount) from polyglot.coins where student_id=s),0)-coalesce((select sum(price) from polyglot.orders where student_id=s and status<>'cancelled'),0))::int $$;
@@ -200,7 +202,6 @@ begin
   if op='acceptStudent' then if not adm then perform polyglot.err('Ruxsat yo‘q.'); end if;
    if not s.trial then perform polyglot.err('Bu o‘quvchi allaqachon qabul qilingan.'); end if; if v is null then perform polyglot.err('Guruhni tanlang.'); end if;
    update polyglot.students set trial=false,active=true,group_id=v,active_from=t,discount=coalesce((d->>'discount')::int,discount) where id=i;
-   if d ? 'first' then insert into polyglot.charges values(i,to_char(t,'YYYY-MM'),(d->>'first')::int) on conflict(student_id,month) do update set amount=excluded.amount; end if;
    update polyglot.trials set accepted=t where student_id=i and accepted is null; return null;
   end if;
   if op='takeStudent' then update polyglot.students set group_id=v,active_from=t where id=i; return jsonb_build_object('name',s.name)||polyglot.reset_pass('student',i); end if;
@@ -209,7 +210,6 @@ begin
    if tri and v is null then perform polyglot.err('Guruhni tanlang.'); end if;
    insert into polyglot.students(trial,parent,note,name,phone,group_id,joined,active_from,discount,no) values(tri,case when adm then coalesce(d->>'parent','') else '' end,case when adm then left(coalesce(trim(d->>'note'),''),300) else '' end,trim(d->>'name'),coalesce(d->>'phone',''),v,dt,dt,case when adm then coalesce((d->>'discount')::int,0) else 0 end,polyglot.new_no()) returning id,name into i,k;
    if tri then insert into polyglot.trials(student_id,branch_id,date) values(i,(select branch_id from polyglot.groups where id=v),t); end if;
-   if adm and not tri and v is not null and d ? 'first' and dt<=t then insert into polyglot.charges values(i,to_char(dt,'YYYY-MM'),(d->>'first')::int); end if;
    return polyglot.make_account('student',i,k);
   end if;
   perform polyglot.ensure_charges();
@@ -218,6 +218,7 @@ begin
   if adm then dt:=coalesce((d->>'joined')::date,s.joined);
    update polyglot.students set parent=coalesce(d->>'parent',parent),note=left(coalesce(trim(d->>'note'),note),300),joined=dt,discount=coalesce((d->>'discount')::int,discount),active=coalesce((d->>'active')::bool,active),
     active_from=case when not s.active and(d->>'active')::bool then t when dt<>s.joined then dt else active_from end where id=i;
+   if dt<>s.joined and s.active then update polyglot.charges c set amount=polyglot.part(f,dt,c.month) from(select round(price*(100-s.discount)/100.0)::int f from polyglot.groups where id=s.group_id)z where c.student_id=i and c.month=to_char(s.active_from,'YYYY-MM') and c.amount=polyglot.part(f,s.active_from,c.month); end if;
    if not(select active from polyglot.students where id=i) then delete from polyglot.sessions where role='student' and ref=i; end if;
   end if;
   if coalesce(d->>'pass','')<>'' then return jsonb_build_object('name',trim(d->>'name'),'login',lower(trim(d->>'login')),'pass',d->>'pass'); end if;
@@ -470,11 +471,11 @@ create trigger tg_task after insert on polyglot.homework_assignments for each ro
 create function polyglot.uz_sum(n int) returns text language sql immutable as $$ select replace(to_char(n,'FM999,999,999,999'),',',' ')||' so‘m' $$;
 create function polyglot.uz_mon(d date) returns text language sql immutable as $$ select (array['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'])[extract(month from d)::int]||' '||extract(year from d) $$;
 -- To'lov holati matni: qancha qoldi yoki oldindan to'lov qaysi oygacha yetadi (dasturdagi cover bilan bir xil hisob)
-create function polyglot.pay_status(s text) returns text language plpgsql stable as $$ declare x int:=polyglot.debt(s); c date:=date_trunc('month',polyglot.today())::date; f int; b date; n int; begin
+create function polyglot.pay_status(s text) returns text language plpgsql stable as $$ declare x int:=polyglot.debt(s); c date:=date_trunc('month',polyglot.today())::date; f int; b date; n int; h int; r int; begin
  if x>0 then return 'To‘lash kerak: yana '||polyglot.uz_sum(x)||'.'; elsif x=0 then return 'Qarz yo‘q, hammasi to‘langan.'; end if; x:=-x;
- select round(g.price*(100-z.discount)/100.0)::int,case when exists(select 1 from polyglot.charges where student_id=s and month=to_char(c,'YYYY-MM')) then c else(greatest(c,date_trunc('month',z.joined)::date)-interval '1 month')::date end into f,b from polyglot.students z join polyglot.groups g on g.id=z.group_id where z.id=s and z.active and not z.trial;
- if coalesce(f,0)=0 then return 'Oldindan to‘langan: '||polyglot.uz_sum(x)||'.'; end if; n:=x/f;
- return 'Oldindan to‘langan: '||polyglot.uz_sum(x)||'.'||case when n>0 then E'\n'||polyglot.uz_mon((b+n*interval '1 month')::date)||' oxirigacha yopilgan.' else '' end||case when x%f>0 then E'\n'||polyglot.uz_mon((b+(n+1)*interval '1 month')::date)||' uchun '||polyglot.uz_sum(x%f)||' bor.' else '' end; end $$;
+ select round(g.price*(100-z.discount)/100.0)::int,case when exists(select 1 from polyglot.charges where student_id=s and month=to_char(c,'YYYY-MM')) then c else(greatest(c,date_trunc('month',z.joined)::date)-interval '1 month')::date end,case when to_char(z.joined,'YYYY-MM')>to_char(c,'YYYY-MM') then polyglot.part(round(g.price*(100-z.discount)/100.0)::int,z.joined,to_char(z.joined,'YYYY-MM')) end into f,b,h from polyglot.students z join polyglot.groups g on g.id=z.group_id where z.id=s and z.active and not z.trial;
+ if coalesce(f,0)=0 then return 'Oldindan to‘langan: '||polyglot.uz_sum(x)||'.'; end if; h:=f-coalesce(h,f); n:=(x+h)/f; r:=case when n>0 then(x+h)%f else x end;
+ return 'Oldindan to‘langan: '||polyglot.uz_sum(x)||'.'||case when n>0 then E'\n'||polyglot.uz_mon((b+n*interval '1 month')::date)||' oxirigacha yopilgan.' else '' end||case when r>0 then E'\n'||polyglot.uz_mon((b+(n+1)*interval '1 month')::date)||' uchun '||polyglot.uz_sum(r)||' bor.' else '' end; end $$;
 create function polyglot.tg_pay() returns trigger language plpgsql as $$ begin
  if tg_op='DELETE' then if old.student_id is null then return null; end if;
   delete from polyglot.tg_queue where student_id=old.student_id and kind='pay' and key=old.id and sent_at is null;
@@ -513,7 +514,7 @@ create function polyglot.tg_text(s text,kd text,k text) returns text language pl
  if kd='task' then return(select '📝 '||nm||E'\n'||'Yangi uy vazifasi, '||g.name||': '||a.title||case when a.pages<>'' then ' ('||a.pages||'-bet)' else '' end||E'\n'||'Muddat: '||polyglot.uz_day((a.due at time zone 'Asia/Tashkent')::date)||', '||to_char(a.due at time zone 'Asia/Tashkent','HH24:MI')
   from polyglot.homework_assignments a join polyglot.groups g on g.id=a.group_id join polyglot.students z on z.id=s and z.active and z.group_id=g.id where a.id=k and a.due>now()); end if;
  if kd in('fee','price') then n:=polyglot.fee(s); if n is null then return null; end if;
-  if kd='fee' then return(select '📌 '||nm||' ('||g.name||')'||E'\n'||'Oylik to‘lovingiz: '||polyglot.uz_sum(n)||'.'||case when z.discount>0 then E'\n'||'Kurs narxi '||polyglot.uz_sum(g.price)||', sizga '||z.discount||'% chegirma berilgan.' else '' end||case when exists(select 1 from polyglot.charges where student_id=s and month=to_char(polyglot.today(),'YYYY-MM') and amount<>n) then E'\n'||'Bu summa keyingi oydan hisoblanadi.' else '' end from polyglot.students z join polyglot.groups g on g.id=z.group_id where z.id=s); end if;
+  if kd='fee' then return(select '📌 '||nm||' ('||g.name||')'||E'\n'||'Oylik to‘lovingiz: '||polyglot.uz_sum(n)||'.'||case when z.discount>0 then E'\n'||'Kurs narxi '||polyglot.uz_sum(g.price)||', sizga '||z.discount||'% chegirma berilgan.' else '' end||coalesce((select case when amount=n then '' when amount=polyglot.part(n,z.active_from,month) then E'\n'||polyglot.uz_mon(z.active_from)||' uchun: '||polyglot.uz_sum(amount)||' ('||polyglot.uz_day(z.active_from)||'dan, faqat qolgan kunlar).' else E'\n'||'Bu summa keyingi oydan hisoblanadi.' end from polyglot.charges where student_id=s and month=to_char(polyglot.today(),'YYYY-MM')),'') from polyglot.students z join polyglot.groups g on g.id=z.group_id where z.id=s); end if;
   return(select '📢 '||(prices->>'note')||E'\n\n'||case when prices->>'mode'='level' then 'Oylik narxlar:'||E'\n'||(select string_agg('• '||l.name||': '||polyglot.uz_sum(l.price),E'\n' order by l.ord) from polyglot.levels l where l.price is not null) else 'Oylik narx, barcha levellar uchun: '||polyglot.uz_sum((prices->>'one')::int) end
    ||E'\n\n'||nm||' uchun oylik to‘lov: '||polyglot.uz_sum(n)||(select case when discount>0 then ' ('||discount||'% chegirma bilan)' else '' end from polyglot.students where id=s)||E'.\n\n'||'Savolingiz bo‘lsa, markazga murojaat qiling.'||E'\n'||'Hurmat bilan, '||'Smart Step School' from polyglot.settings); end if;
  if kd='pay' then return(select '💰 '||nm||E'\n'||'To‘lov qabul qilindi: '||polyglot.uz_sum(amount)||', '||polyglot.uz_day(date)||' ('||method||').'||E'\n'||polyglot.pay_status(s) from polyglot.payments where id=k and student_id=s); end if;

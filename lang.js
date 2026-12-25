@@ -3,7 +3,9 @@ const DICT=@@DICT@@,PREF={lang:'uz',theme:'auto'};try{Object.assign(PREF,JSON.pa
 const L=()=>PREF.lang==='en'?0:1,EN_M=['January','February','March','April','May','June','July','August','September','October','November','December'],RU_M=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'],RU_G=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],UZ_M=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'],MR=UZ_M.join('|');
 const num=x=>+String(x).replace(/\D/g,''),ru=(n,a,b,c)=>{n=num(n);const d=n%10,h=n%100;return d===1&&h!==11?a:d>1&&d<5&&(h<12||h>14)?b:c},en=(n,a)=>num(n)===1?a:a+'s';
 const N='([\\d\\s\\u00a0]+)',RX=(s,e,r)=>[RegExp('^'+s+'$'),e,r];
-const RULES=[RX('(\\S+ \\d{4}) uchun (.+\\sso‘m)',(a,b)=>`${tr(b)} towards ${tr(a)}`,(a,b)=>`${tr(b)} в счёт: ${tr(a)}`),
+const RULES=[RX('(\\S+ \\d{4}) uchun:',a=>`For ${tr(a)}:`,a=>`За ${tr(a)}:`),
+ RX('\\((\\d+-\\S+)dan, (\\d+) kun\\)',(a,b)=>`(from ${tr(a)}, ${b} ${en(b,'day')})`,(a,b)=>`(с ${tr(a)}, ${b} ${ru(b,'день','дня','дней')})`),
+ RX('(\\S+ \\d{4}) uchun (.+\\sso‘m)',(a,b)=>`${tr(b)} towards ${tr(a)}`,(a,b)=>`${tr(b)} в счёт: ${tr(a)}`),
  RX('Salom, (.+)!',a=>`Hello, ${a}!`,a=>`Привет, ${a}!`),
  RX('(\\d+)-filial',a=>`Branch ${a}`,a=>`Филиал ${a}`),
  RX(N+' ta o‘quvchi|'+N+' o‘quvchi',(a,b)=>`${a||b} ${en(a||b,'student')}`,(a,b)=>`${a||b} ${ru(a||b,'ученик','ученика','учеников')}`),
