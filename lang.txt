@@ -563,8 +563,6 @@ Berilgan:|Paid out:|Выдано:
 Berish kerak|To pay|К выдаче
 Berish kerak:|To pay:|К выдаче:
 Ortiqcha berilgan:|Overpaid:|Выдано лишнего:
-Guruhlari tushumi:|Income from their groups:|Поступления от групп:
-Belgilangan summa:|Fixed amount:|Фиксированная сумма:
 Berilgan oyliklar|Payouts|Выданные зарплаты
 Bu oy uchun hali oylik berilmagan.|Nothing paid out for this month yet.|За этот месяц зарплата ещё не выдавалась.
 Hozir berilayotgan summa, so‘m|Amount paid now, UZS|Выдаётся сейчас, сум
@@ -574,7 +572,6 @@ Oylik yozildi|Payout saved|Выплата записана
 Shartni o‘zgartirish|Change terms|Изменить условия
 Oylik sharti|Pay terms|Условия оплаты
 Har oy belgilangan summa, so‘m|Fixed amount per month, UZS|Фиксированная сумма в месяц, сум
-Guruhlari tushumidan foiz, %|Share of their groups' income, %|Процент от поступлений групп, %
 Foiz 0 dan 100 gacha bo‘lsin.|The percentage must be 0 to 100.|Процент должен быть от 0 до 100.
 Berilgan oylikni o‘chirish|Delete payout|Удалить выплату
 Oyni tanlang.|Choose a month.|Выберите месяц.
@@ -667,3 +664,25 @@ Havolani hech kimga yubormang: kim ochsa, nusxa o‘shanga boradi. U 1 kun ishla
 Haftalik nusxa boshqa yuborilmaydi. Kechki nusxalar davom etadi.|The weekly backup will no longer be sent. Nightly backups continue.|Еженедельная копия больше не будет отправляться. Ночные копии продолжатся.
 Excel ro‘yxat|Excel list|Список в Excel
 O‘quvchilar ro‘yxati va oxirgi 3 oy to‘lovlari, chop etish yoki ko‘rish uchun.|The student list and the last 3 months of payments, for printing or viewing.|Список учеников и платежи за последние 3 месяца, для печати или просмотра.
+Oyligim|My pay|Моя зарплата
+Umumiy|Total|Всего
+Belgilangan summa|Fixed amount|Фиксированная сумма
+Boshqa guruhlar|Other groups|Другие группы
+Tushum:|Income:|Поступления:
+To‘lagan o‘quvchilar:|Students who paid:|Оплатили учеников:
+Qolgani|Remaining|Осталось
+Ortiqcha berilgan|Overpaid|Переплачено
+Kelishuv:|Terms:|Условия:
+Guruhlar bo‘yicha|By group|По группам
+Olingan oylik|Pay received|Полученная зарплата
+Oylik shu oyda haqiqatda tushgan to‘lovlardan hisoblanadi. Bola keyin to‘lasa, to‘lagan oyida qo‘shiladi.|Pay is calculated from the payments actually received this month. If a student pays later, it is added in the month they pay.|Зарплата считается по оплатам, реально поступившим в этом месяце. Если ученик заплатит позже, сумма добавится в месяце оплаты.
+Oylik sharti hali kiritilmagan. Uni “Ustozlar oyligi” bo‘limida kiriting.|Pay terms are not set yet. Set them under “Teacher pay”.|Условия оплаты ещё не заданы. Укажите их в разделе «Зарплата учителей».
+Oylik sharti hali kiritilmagan. Bosh adminga ayting.|Pay terms are not set yet. Tell the main admin.|Условия оплаты ещё не заданы. Сообщите главному администратору.
+Men ham dars beraman|I teach too|Я тоже преподаю
+Boshqaruvchi|Manager|Управляющий
+Boshqaruvchi o‘z logini bilan kiradi, alohida login kerak emas.|The manager uses their own login; no separate one is needed.|Управляющий входит под своим логином, отдельный не нужен.
+Sizni o‘qituvchilar ro‘yxatiga qo‘shamiz. Keyin o‘zingizga guruh ochasiz, “Oyligim” bo‘limi paydo bo‘ladi.|You will be added to the teacher list. Then you can create a group for yourself, and a “My pay” section will appear.|Мы добавим вас в список учителей. Затем вы создадите себе группу, и появится раздел «Моя зарплата».
+Qo‘shildi|Added|Добавлено
+Bu administrator dars beradi. Avval guruhlariga boshqa ustoz tayinlang.|This administrator teaches. First assign another teacher to their groups.|Этот администратор ведёт занятия. Сначала назначьте его группам другого учителя.
+Har bir bola to‘lovidan foiz, %|Percent of each student’s payment, %|Процент от оплаты каждого ученика, %
+Foiz: 40 deb yozsangiz, bola 400 000 so‘m to‘laganda ustozga 160 000 so‘m hisoblanadi.|Percent: if you enter 40 and a student pays 400,000 UZS, the teacher earns 160,000 UZS.|Процент: если указать 40, то при оплате ученика 400 000 сум учителю начислится 160 000 сум.
