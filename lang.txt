@@ -659,3 +659,12 @@ Nusxa tiklandi|Backup restored|Копия восстановлена
 Bu fayl zaxira nusxa emas yoki buzilgan.|This file is not a backup or is damaged.|Этот файл не является копией или повреждён.
 Nusxa topilmadi.|Backup not found.|Копия не найдена.
 Nusxani tiklab bo‘lmadi. Hech narsa o‘zgarmadi.|The backup could not be restored. Nothing was changed.|Не удалось восстановить копию. Ничего не изменилось.
+Telegramga har hafta|Weekly to Telegram|В Telegram каждую неделю
+Fayl o‘zi sizga keladi|The file comes to you by itself|Файл приходит вам сам
+Ulangan:|Connected:|Подключён:
+Oxirgi fayl:|Last file:|Последний файл:
+Fayl hali yuborilmagan|No file sent yet|Файл ещё не отправлен
+Ulash|Connect|Подключить
+Bu havolani o‘zingizning Telegramingizda oching va Start ni bosing. Birinchi fayl darrov keladi.|Open this link in your own Telegram and press Start. The first file arrives right away.|Откройте эту ссылку в своём Telegram и нажмите Start. Первый файл придёт сразу.
+Havolani hech kimga yubormang: kim ochsa, nusxa o‘shanga boradi. U 1 kun ishlaydi. Ulagach, sahifani yangilang va kimga ulanganini tekshiring.|Do not send this link to anyone: whoever opens it gets the backup. It works for 1 day. After connecting, refresh the page and check who is connected.|Никому не отправляйте эту ссылку: копию получит тот, кто её откроет. Она действует 1 день. После подключения обновите страницу и проверьте, кто подключён.
+Haftalik nusxa boshqa yuborilmaydi. Kechki nusxalar davom etadi.|The weekly backup will no longer be sent. Nightly backups continue.|Еженедельная копия больше не будет отправляться. Ночные копии продолжатся.

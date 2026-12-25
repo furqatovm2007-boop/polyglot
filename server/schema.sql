@@ -564,7 +564,7 @@ create function polyglot.tg_tick() returns bool language plpgsql as $$ declare c
  if(c->>'debt')::bool and extract(hour from l)>=10 and c->'days' @> to_jsonb(extract(day from l)::int) then perform polyglot.ensure_charges();
   insert into polyglot.tg_queue(chat,student_id,kind,key,send_at) select t.chat,s.id,'debt',l::date::text,now() from polyglot.tg_chats t join polyglot.students s on s.id=t.student_id where s.active and not s.trial and polyglot.debt(s.id)>0 on conflict do nothing; end if;
  delete from polyglot.tg_links where expires<now(); delete from polyglot.tg_queue where send_at<now()-interval '40 days';
- return exists(select 1 from polyglot.tg_queue where sent_at is null and tries<5 and send_at between now()-interval '3 days' and now()); end $$;
+ return exists(select 1 from polyglot.tg_queue where sent_at is null and tries<5 and send_at between now()-interval '3 days' and now()) or exists(select 1 from polyglot.tg_owner where chat is not null and next<=now()); end $$;
 
 create function polyglot.tg_op(r text,me text,op text,d jsonb) returns jsonb language plpgsql as $$ declare i text:=d->>'id'; c text; a int; b int; begin
  if r<>'admin' then perform polyglot.err('Ruxsat yo‘q.'); end if;
@@ -694,15 +694,20 @@ create function polyglot.save_courses(d jsonb) returns void language plpgsql as 
  update polyglot.settings set courses=x where one; end $$;
 
 -- Faqat polyglot-telegram funksiyasi (service_role) chaqiradi
-create function public.polyglot_tg(p_op text,p_data jsonb default '{}') returns jsonb language plpgsql security definer set search_path=polyglot,extensions,pg_temp as $$ declare c bigint:=(p_data->>'chat')::bigint; s text; x jsonb; begin
+create function public.polyglot_tg(p_op text,p_data jsonb default '{}') returns jsonb language plpgsql security definer set search_path=polyglot,extensions,pg_temp set statement_timeout='60s' as $$ declare c bigint:=(p_data->>'chat')::bigint; s text; x jsonb; begin
  case p_op
- when 'start' then delete from tg_links where code=p_data->>'code' and expires>now() returning student_id into s; if s is null then return '{}'; end if;
+ when 'start' then update tg_owner set chat=c,name=left(coalesce(p_data->>'from',''),60),code=null,expires=null,next=now(),sent=null,tries=0 where code=p_data->>'code' and expires>now(); if found then return '{"owner":true}'; end if;
+  delete from tg_links where code=p_data->>'code' and expires>now() returning student_id into s; if s is null then return '{}'; end if;
   insert into tg_chats(chat,student_id) values(c,s) on conflict do nothing; return jsonb_build_object('name',(select name from students where id=s));
- when 'info' then return(select coalesce(jsonb_agg(z.name order by z.name),'[]') from tg_chats t join students z on z.id=t.student_id where t.chat=c);
- when 'stop' then delete from tg_chats where chat=c; delete from tg_queue where chat=c and sent_at is null; return null;
+ when 'info' then return(select coalesce(jsonb_agg(z.name order by z.name),'[]') from tg_chats t join students z on z.id=t.student_id where t.chat=c)||case when exists(select 1 from tg_owner where chat=c) then '["haftalik zaxira nusxa"]' else '[]' end::jsonb;
+ when 'stop' then update tg_owner set chat=null,name='',next=null where chat=c; delete from tg_chats where chat=c; delete from tg_queue where chat=c and sent_at is null; return null;
  when 'take' then perform ensure_charges();
   with q as(update tg_queue set sent_at=now(),tries=tries+1 where id in(select id from tg_queue where sent_at is null and tries<5 and send_at between now()-interval '3 days' and now() order by send_at,id limit 25 for update skip locked) returning id,chat,student_id,kind,key)
   select coalesce(jsonb_agg(jsonb_build_object('id',id,'chat',chat,'text',tg_text(student_id,kind,key)) order by id),'[]') into x from q; return x;
+ -- Navbatdagi urinish vaqti oldindan yoziladi: yuborilmasa, 15 daqiqadan keyin, 4 martadan keyin ertasiga qayta uriniladi
+ when 'bakTake' then update tg_owner set tries=tries+1,next=now()+case when tries<3 then interval '15 minutes' else interval '1 day' end where chat is not null and next<=now() returning chat into c; if c is null then return null; end if;
+  return jsonb_build_object('chat',c,'date',today(),'students',(select count(*) from students),'payments',(select count(*) from payments),'data',backup_dump());
+ when 'bakDone' then update tg_owner set sent=now(),tries=0,next=now()+interval '7 days' where chat=c; return null;
  when 'retry' then update tg_queue set sent_at=null,send_at=now()+interval '2 minutes' where id=(p_data->>'id')::bigint; return null;
  when 'setup' then if p_data->>'bot' !~ '^\w{5,32}$' then perform err('Bot nomi noto‘g‘ri.'); end if; update settings set tg=tg||jsonb_build_object('bot',p_data->>'bot') where one; return null;
  else perform err('Noma’lum amal.'); end case; end $$;
@@ -715,6 +720,10 @@ insert into branches(name,address) select i||'-filial',case i when 1 then 'Gagar
 reset search_path;
 
 -- ===== Zaxira nusxa =====
+-- Haftalik nusxani oladigan yagona Telegram (bosh adminniki). Nusxaga kirmaydi.
+create table polyglot.tg_owner(one bool primary key default true check(one),chat bigint,name text not null default '',code text,expires timestamptz,next timestamptz,sent timestamptz,tries int not null default 0);
+insert into polyglot.tg_owner default values;
+alter table polyglot.tg_owner enable row level security;
 -- Hamma jadval bitta JSON'da, bazaning yopiq jadvalida. Kirmaydi: Click/Payme kalitlari, sessiyalar, bosh admin paroli, fayllarning o'zi (PDF, audio).
 create table polyglot.backups(id text primary key default polyglot.uid(),at timestamptz not null default now(),kind text not null check(kind in('auto','manual','before')),n jsonb not null,size int not null,saved timestamptz,data jsonb not null);
 create index on polyglot.backups(kind,at);
@@ -766,8 +775,11 @@ create function public.polyglot_backup(p_token text,p_op text,p_data jsonb defau
   begin perform backup_restore(d); exception when raise_exception then if sqlerrm like 'backup %' then raise log '%',sqlerrm; perform err('Nusxani tiklab bo‘lmadi. Hech narsa o‘zgarmadi.'); end if; raise;
    when others then raise log 'backup_restore: %',sqlerrm; perform err('Nusxani tiklab bo‘lmadi. Hech narsa o‘zgarmadi.'); end;
   delete from sessions where token<>s.token; perform ensure_charges();
+ elsif p_op='tgLink' then if(select tg->>'bot' from settings)='' then perform err('Telegram bot hali ulanmagan. Bosh admin Sozlamalarda ulaydi.'); end if;
+  update tg_owner set code=encode(gen_random_bytes(12),'hex'),expires=now()+interval '1 day' where one returning code into i; return jsonb_build_object('result',jsonb_build_object('url','https://t.me/'||(select tg->>'bot' from settings)||'?start='||i));
+ elsif p_op='tgOff' then update tg_owner set chat=null,name='',code=null,next=null where one;
  elsif p_op<>'list' then perform err('Noma’lum amal.'); end if;
- return jsonb_build_object('result',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'at',at,'date',(at at time zone 'Asia/Tashkent')::date,'time',to_char(at at time zone 'Asia/Tashkent','HH24:MI'),'kind',kind,'n',n,'size',size,'saved',saved) order by at desc),'[]') from backups))||case when p_op='restore' then jsonb_build_object('state',state(s.role,s.ref)) else '{}' end; end $$;
+ return jsonb_build_object('result',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'at',at,'date',(at at time zone 'Asia/Tashkent')::date,'time',to_char(at at time zone 'Asia/Tashkent','HH24:MI'),'kind',kind,'n',n,'size',size,'saved',saved) order by at desc),'[]') from backups),'tg',(select jsonb_build_object('on',chat is not null,'name',name,'sent',(sent at time zone 'Asia/Tashkent')::date,'at',sent) from tg_owner))||case when p_op='restore' then jsonb_build_object('state',state(s.role,s.ref)) else '{}' end; end $$;
 do $$ declare x text; begin
  revoke all on all functions in schema polyglot from public;
  foreach x in array array['public','authenticated','service_role'] loop if x='public' or exists(select 1 from pg_roles where rolname=x) then execute 'revoke all on function public.polyglot_backup(text,text,jsonb) from '||x; end if; end loop;
