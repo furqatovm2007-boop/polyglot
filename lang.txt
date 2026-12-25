@@ -592,3 +592,19 @@ Bittasini yoki bir nechtasini yozsa bo‘ladi. Kerak emasini bo‘sh qoldiring.|
 Har bir boladan, so‘m|Per student, UZS|За каждого ученика, сум
 Har bir boladan: bola bir oylik to‘lovini to‘liq to‘lasa, shu summa to‘liq beriladi, yarmini to‘lasa, yarmi.|Per student: if a student pays a full month, the teacher gets the full amount; if half, half.|За ученика: если ученик оплатил месяц полностью, учитель получает всю сумму, если половину, то половину.
 To‘langan oyliklar soni:|Monthly fees paid:|Оплачено месяцев:
+Guruhlari|Groups|Группы
+Yana guruh qo‘shish|Add another group|Добавить ещё группу
+Chiqarish|Remove|Убрать
+Guruhdan chiqarish|Remove from group|Убрать из группы
+Guruhdan chiqarildi|Removed from the group|Убран(а) из группы
+Guruhga qo‘shildi|Added to the group|Добавлен(а) в группу
+Qo‘shadigan boshqa guruh yo‘q|There is no other group to add|Нет другой группы для добавления
+Yangi chegirma keyingi oydan hisoblanadi.|The new discount applies from next month.|Новая скидка действует со следующего месяца.
+Har bir guruhning davomati, bahosi va oylik to‘lovi alohida yuritiladi. Login va coinlar bitta.|Attendance, grades and the monthly fee are kept separately for each group. The login and coins are shared.|Посещаемость, оценки и оплата ведутся отдельно по каждой группе. Логин и коины общие.
+Bu guruh uchun keyingi oydan to‘lov yozilmaydi. Shu oy uchun yozilgan summa qoladi, kerak bo‘lsa o‘quvchi kartasida kamaytiring. Boshqa guruhlari o‘zgarmaydi.|No fee will be charged for this group from next month. This month's charge stays; reduce it on the student's card if needed. Their other groups do not change.|Со следующего месяца оплата за эту группу не начисляется. Сумма за текущий месяц остаётся, при необходимости уменьшите её в карточке ученика. Другие группы не меняются.
+Bu o‘quvchi boshqa guruhda ham o‘qiydi. Adminga ayting.|This student is in another group too. Tell the administrator.|Этот ученик занимается и в другой группе. Сообщите администратору.
+Asosiy guruhini faqat o‘sha guruh admini o‘zgartira oladi.|Only that group's administrator can change the main group.|Основную группу может изменить только её администратор.
+O‘quvchi bu guruhda allaqachon bor.|The student is already in this group.|Ученик уже в этой группе.
+O‘quvchining boshqa guruhi ham bor. Kartasida “Chiqarish” tugmasini bosing.|The student has another group. Use the “Remove” button on their card.|У ученика есть другая группа. Нажмите «Убрать» в его карточке.
+Bu o‘quvchining yagona guruhi.|This is the student's only group.|Это единственная группа ученика.
+Avval o‘quvchini o‘qishga qabul qiling.|Admit the student first.|Сначала примите ученика на обучение.
