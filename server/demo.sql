@@ -5,7 +5,7 @@ begin
  select array_agg(id order by ord) into b from polyglot.branches; select rules into ru from polyglot.settings;
  for i in 1..4 loop insert into polyglot.teachers(name) values(i||'-ustoz (namuna)') returning id into s; t[i]:=s; perform polyglot.make_account('teacher',s,'ustoz'||i); end loop;
  for x in select * from(values(1,'GE-101','General English','A1',1,'odd','09:00',400000),(2,'GE-204','General English','A2',1,'even','14:00',400000),(3,'GE-310','General English','B1',2,'odd','16:00',450000),(4,'IELTS-12','IELTS','B2',2,'even','18:00',600000),(5,'IELTS-15','IELTS','C1',3,'odd','18:00',600000),(6,'TOEFL-3','TOEFL','B2',4,'even','10:00',600000)) z(i,name,course,level,br,days,tm,price) loop
-  insert into polyglot.groups(name,course,level,branch_id,teacher_id,days,time,price) values(x.name,x.course,x.level,b[x.br],t[(x.i-1)%4+1],x.days,x.tm,x.price) returning id into s; g[x.i]:=s; end loop;
+  insert into polyglot.groups(name,course,level_id,branch_id,teacher_id,days,time,price) values(x.name,x.course,(select id from polyglot.levels where name=x.level),b[x.br],t[(x.i-1)%4+1],x.days,x.tm,x.price) returning id into s; g[x.i]:=s; end loop;
  for i in 0..35 loop j:=(date_trunc('month',td::timestamp)-make_interval(months=>i*7%4))::date+case when i*7%4=0 then 0 else i%20 end;
   nm:=f[i%15+1]||' '||l[(i+i/15)%7+1]||case when f[i%15+1] in('Aziza','Dilnoza','Kamola','Lola','Malika','Sevara','Umida','Zarina') then 'a' else '' end;
   insert into polyglot.students(name,phone,group_id,joined,active_from,discount,no) values(nm,'+998 90 000 00 '||lpad((i+1)::text,2,'0'),g[i%6+1],j,j,case when i%9=4 then 10 else 0 end,polyglot.new_no()) returning id into s; perform polyglot.make_account('student',s,nm); end loop;

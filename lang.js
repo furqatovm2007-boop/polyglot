@@ -42,7 +42,11 @@ const RULES=[
  RX(N+' coin o‘quvchiga qaytadi\\.',a=>`${a} coins go back to the student.`,a=>`${a} коинов вернутся ученику.`),
  RX('(.+) do‘kondan olinadi\\. Oldingi xaridlar saqlanadi\\.',a=>`${a} will be removed from the shop. Past purchases are kept.`,a=>`${a} исчезнет из магазина. Прошлые покупки сохранятся.`),
  RX('(.+) endi dasturga kira olmaydi\\. U kiritgan ma’lumotlar qoladi\\.',a=>`${a} will no longer be able to log in. The data they entered stays.`,a=>`${a} больше не сможет войти. Внесённые данные останутся.`),
- RX('(.+) va uning davomati o‘chadi\\.',a=>`${a} and its attendance will be deleted.`,a=>`${a} и её посещаемость будут удалены.`),
+ RX('(.+) va uning davomati, vazifalari o‘chadi\\.',a=>`${a} with its attendance and homework will be deleted.`,a=>`${a} будет удалена вместе с посещаемостью и заданиями.`),
+ RX('(.+) leveli va undagi kitoblar o‘chadi\\.',a=>`Level ${a} and its books will be deleted.`,a=>`Уровень ${a} и его книги будут удалены.`),
+ RX('(.+) levelidan o‘chadi va o‘quvchilarga ko‘rinmaydi\\.',a=>`${a} will be removed from its level and hidden from students.`,a=>`${a}: книга будет удалена с уровня и не видна ученикам.`),
+ RX(N+' ta tekshirilmagan',a=>`${a} to grade`,a=>`не проверено: ${a}`),RX(N+' ta topshirilmagan',a=>`${a} to do`,a=>`не сдано: ${a}`),
+ RX('(.+)-bet',a=>`p. ${a}`,a=>`стр. ${a}`),RX('([\\d,]+) MB',a=>`${a.replace(',','.')} MB`,a=>`${a} МБ`),RX('(\\d+) KB',a=>`${a} KB`,a=>`${a} КБ`),RX('Fayl (\\d+) MB dan oshmasin\\.',a=>`The file must be no larger than ${a} MB.`,a=>`Файл должен быть не больше ${a} МБ.`),
  RX('(.+)\\. O‘quvchining qarzi shunga qarab qayta hisoblanadi\\.',a=>`${tr(a)}. The student's debt will be recalculated.`,a=>`${tr(a)}. Долг ученика будет пересчитан.`)];
 function tr(s){const m=/^([\s·›]*)([\s\S]*?)([\s·›]*)$/.exec(s),x=m[2];if(!x)return s;return m[1]+tr1(x)+m[3]}
 function tr1(x){const i=L(),d=DICT[x];if(d)return d[i];

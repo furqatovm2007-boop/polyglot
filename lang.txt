@@ -361,3 +361,105 @@ Ota-ona telefoni|Parent's phone|Телефон родителей
 Ota-onasi|Parent|Родители
 Ota-ona raqamini to‘liq yozing yoki bo‘sh qoldiring.|Enter the parent's full number or leave it empty.|Введите номер родителей полностью или оставьте пустым.
 Izoh (faqat adminlar ko‘radi)|Note (only admins see it)|Заметка (видят только админы)
+Kitoblar|Books|Книги
+Uy vazifasi|Homework|Домашнее задание
+Vazifa|Homework|Задание
+Level|Level|Уровень
+Barcha levellar|All levels|Все уровни
+Level qo‘shish|Add level|Добавить уровень
+Fayl yuklash|Upload file|Загрузить файл
+Bu levelda hali kitob yo‘q.|No books at this level yet.|На этом уровне пока нет книг.
+Yukladi|Uploaded by|Загрузил(а)
+Ochish|Open|Открыть
+Siz hali guruhga qo‘shilmagansiz.|You are not in a group yet.|Вы ещё не добавлены в группу.
+Sizga hali guruh biriktirilmagan. Level qo‘shib, kitob yuklashingiz mumkin.|You have no groups yet. You can add a level and upload books.|За вами пока нет групп. Можно добавить уровень и загрузить книги.
+Hali level yo‘q.|No levels yet.|Уровней пока нет.
+Vazifa berish|Assign homework|Задать задание
+Muddat|Due|Срок
+Hali vazifa yo‘q.|No homework yet.|Заданий пока нет.
+Yuklanmoqda…|Loading…|Загрузка…
+Yuklanmoqda|Uploading|Загрузка
+‹ Barcha vazifalar|‹ All homework|‹ Все задания
+Vazifa topilmadi.|Homework not found.|Задание не найдено.
+Muddat tugagan|Past due|Срок истёк
+Kitob beti|Book pages|Страницы книги
+Javoblar|Answers|Ответы
+Javobim|My answer|Мой ответ
+Hali yubormagansiz.|You have not sent anything yet.|Вы ещё ничего не отправили.
+Javob yuborish|Send answer|Отправить ответ
+Javobni o‘zgartirish|Change answer|Изменить ответ
+Muddat tugagan, javob “Kechikkan” deb belgilanadi.|The deadline has passed, the answer will be marked “Late”.|Срок истёк, ответ будет отмечен «С опозданием».
+Yuborilgan|Sent|Отправлено
+Kechikkan|Late|С опозданием
+Baholash|Grade|Оценить
+Bahoni o‘zgartirish|Change grade|Изменить оценку
+Topshirildi|Submitted|Сдано
+Topshirilmagan|Not submitted|Не сдано
+Tekshirilmagan|Not graded|Не проверено
+Qayta topshiring|Redo and resend|Сдайте заново
+Qaytarilgan|Returned|Возвращено
+Yubormagan|Nothing sent|Не отправил(а)
+Yangi|New|Новое
+Hammasi topshirilgan|All submitted|Всё сдано
+Rasm|Image|Изображение
+Yuklab olish|Download|Скачать
+Ko‘rish|View|Посмотреть
+Yangi level|New level|Новый уровень
+Levelni tahrirlash|Edit level|Изменить уровень
+Levelni o‘chirish|Delete level|Удалить уровень
+Qisqa izoh|Short note|Короткое описание
+masalan, B1+|e.g. B1+|например, B1+
+Kitobni tahrirlash|Edit book|Изменить книгу
+Kitobni o‘chirish|Delete book|Удалить книгу
+Kitob, PDF yoki audio (50 MB gacha)|Book, PDF or audio (up to 50 MB)|Книга, PDF или аудио (до 50 МБ)
+Faylni tanlang.|Choose a file.|Выберите файл.
+Yangi uy vazifasi|New homework|Новое задание
+Vazifani tahrirlash|Edit homework|Изменить задание
+Vazifani o‘chirish|Delete homework|Удалить задание
+Vazifa va unga yuborilgan javoblar o‘chadi. Buni qaytarib bo‘lmaydi.|The homework and all answers to it will be deleted. This cannot be undone.|Задание и все ответы на него будут удалены. Отменить это невозможно.
+Kimga|For|Кому
+barcha guruhlar|all groups|все группы
+barcha filial guruhlari|groups of all branches|группы всех филиалов
+masalan, Unit 5|e.g. Unit 5|например, Unit 5
+Kitob|Book|Книга
+Kitobsiz|No book|Без книги
+Tushuntirish|Instructions|Пояснение
+Qaysi kun uchun|For which day|На какой день
+Muddat, sana|Due date|Срок, дата
+Muddat, vaqt|Due time|Срок, время
+Fayl qo‘shish (20 MB gacha, ixtiyoriy)|Attach a file (up to 20 MB, optional)|Прикрепить файл (до 20 МБ, необязательно)
+Fayl yoki rasm (20 MB gacha)|File or photo (up to 20 MB)|Файл или фото (до 20 МБ)
+Oldingi fayl qolsin|Keep the current file|Оставить прежний файл
+Vazifa berildi|Homework assigned|Задание выдано
+Javobingiz|Your answer|Ваш ответ
+Yuborish|Send|Отправить
+Javob yuborildi|Answer sent|Ответ отправлен
+Javobni baholash|Grade the answer|Оценить ответ
+Ball (0–100)|Points (0–100)|Баллы (0–100)
+Izoh|Comment|Комментарий
+Ballni bo‘sh qoldirsangiz, vazifa izoh bilan qayta ishlashga qaytariladi.|Leave the points empty to return the homework for rework with your comment.|Если не указать баллы, задание вернётся на доработку с вашим комментарием.
+Qaytarildi|Returned|Возвращено
+Baholandi|Graded|Оценено
+Level nomini yozing.|Enter the level name.|Введите название уровня.
+Levelni tanlang.|Choose a level.|Выберите уровень.
+Vazifa nomini yozing.|Enter the homework title.|Введите название задания.
+Muddatni tanlang.|Choose the deadline.|Выберите срок.
+Muddat hozirdan keyin bo‘lsin.|The deadline must be in the future.|Срок должен быть позже текущего времени.
+Javob yozing yoki fayl qo‘shing.|Write an answer or attach a file.|Напишите ответ или прикрепите файл.
+Qaytarish uchun izoh yozing.|Write a comment to return the homework.|Чтобы вернуть задание, напишите комментарий.
+Fayl bo‘sh.|The file is empty.|Файл пустой.
+Yuklash to‘xtatildi.|Upload stopped.|Загрузка остановлена.
+Fayl yuklanmadi. Qayta urinib ko‘ring.|The file was not uploaded. Try again.|Файл не загружен. Попробуйте ещё раз.
+Fayl topilmadi yoki hali yuklanmagan.|The file was not found or not uploaded yet.|Файл не найден или ещё не загружен.
+Fayl topilmadi.|File not found.|Файл не найден.
+Faylni qaytadan yuklang.|Upload the file again.|Загрузите файл заново.
+Bu turdagi faylni yuklab bo‘lmaydi. PDF, Word, PowerPoint, EPUB, rasm yoki audio tanlang.|This file type is not supported. Choose a PDF, Word, PowerPoint, EPUB, image or audio file.|Этот тип файла не поддерживается. Выберите PDF, Word, PowerPoint, EPUB, изображение или аудио.
+Bugun juda ko‘p fayl yuklandi. Ertaga urinib ko‘ring.|Too many files uploaded today. Try tomorrow.|Сегодня загружено слишком много файлов. Попробуйте завтра.
+Vazifa baholangan, endi o‘zgartirib bo‘lmaydi.|The homework is graded and can no longer be changed.|Задание уже оценено, изменить его нельзя.
+Bunday level bor.|This level already exists.|Такой уровень уже есть.
+Buni faqat qo‘shgan odam yoki bosh admin o‘zgartira oladi.|Only the person who added it or the chief admin can change this.|Изменить это может только тот, кто добавил, или главный админ.
+Bu levelda guruh bor. Avval guruhlarga boshqa level tanlang.|This level has groups. Choose another level for them first.|На этом уровне есть группы. Сначала выберите для них другой уровень.
+Bu levelda boshqalar yuklagan kitob bor.|This level has books uploaded by others.|На этом уровне есть книги, загруженные другими.
+Bu levelda sizning guruhingiz yo‘q.|You have no group at this level.|У вас нет группы этого уровня.
+Kitob shu guruh levelidan bo‘lsin.|The book must be from this group's level.|Книга должна быть с уровня этой группы.
+Javob topilmadi.|Answer not found.|Ответ не найден.

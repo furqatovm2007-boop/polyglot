@@ -19,8 +19,11 @@ create table branches(id text primary key default uid(),name text not null check
 create table teachers(id text primary key default uid(),name text not null check(name<>''),phone text not null default '');
 -- Bosh admin: accounts(role='admin',ref='admin'). Uning administratorlari shu jadvalda (ref=admins.id)
 create table admins(id text primary key default uid(),name text not null check(name<>''),phone text not null default '',branch_id text not null references branches);
-create table groups(id text primary key default uid(),name text not null check(name<>''),course text not null,level text not null,branch_id text not null references branches,teacher_id text references teachers,days text not null check(days in('odd','even')),time text not null check(time ~ '^\d\d:\d\d$'),price int not null check(price>=0));
-create index on groups(teacher_id);
+create table levels(id text primary key default uid(),name text not null check(name<>''),note text not null default '',ord serial,by_role text not null default 'admin',by_ref text not null default 'admin');
+create unique index on levels(lower(name));
+insert into levels(name) values('A1'),('A2'),('B1'),('B2'),('C1');
+create table groups(id text primary key default uid(),name text not null check(name<>''),course text not null,level_id text not null references levels,branch_id text not null references branches,teacher_id text references teachers,days text not null check(days in('odd','even')),time text not null check(time ~ '^\d\d:\d\d$'),price int not null check(price>=0));
+create index on groups(teacher_id);create index on groups(level_id);
 create sequence no_seq start 100001;
 create table nos(no int primary key check(no between 100000 and 999999));
 create table students(id text primary key default uid(),name text not null check(name<>''),phone text not null default '',group_id text references groups,joined date not null,active_from date not null,discount int not null default 0 check(discount between 0 and 100),active bool not null default true,no int not null unique references nos,moved jsonb,parent text not null default '',note text not null default '',trial bool not null default false);
@@ -99,7 +102,7 @@ begin
  o:=jsonb_build_object('me',jsonb_build_object('role',r,'id',me,'chief',adm and me='admin','name',(select name from polyglot.admins where adm and id=me),'branchId',(select branch_id from polyglot.admins where adm and id=me)),'rules',st.rules,'noPrices',st.nop,'demo',st.demo and adm and me='admin',
  'admins',case when adm and me='admin' then(select coalesce(jsonb_agg(jsonb_build_object('id',a.id,'name',a.name,'phone',a.phone,'branchId',a.branch_id,'login',ac.login) order by a.name),'[]') from polyglot.admins a join polyglot.accounts ac on ac.role='admin' and ac.ref=a.id) else '[]' end,
  'branches',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'address',address) order by ord),'[]') from polyglot.branches),
- 'groups',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'course',course,'level',level,'branchId',branch_id,'teacherId',coalesce(teacher_id,''),'days',days,'time',time)||case when adm and id=any(gs) then jsonb_build_object('price',price) else '{}' end),'[]') from polyglot.groups),
+ 'groups',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'course',course,'level',(select l.name from polyglot.levels l where l.id=level_id),'levelId',level_id,'branchId',branch_id,'teacherId',coalesce(teacher_id,''),'days',days,'time',time)||case when adm and id=any(gs) then jsonb_build_object('price',price) else '{}' end),'[]') from polyglot.groups),
  'teachers',(select coalesce(jsonb_agg(jsonb_build_object('id',t.id,'name',t.name,'att',(select round(100.0*count(*) filter(where a.v<>'a')/nullif(count(*),0)) from polyglot.att a join polyglot.groups g on g.id=a.group_id where g.teacher_id=t.id))
    ||case when adm and polyglot.own_teacher(me,t.id) then jsonb_build_object('phone',t.phone,'login',(select login from polyglot.accounts where role='teacher' and ref=t.id)) else '{}' end),'[]') from polyglot.teachers t),
  'students',(select coalesce(jsonb_agg(jsonb_build_object('id',s.id,'name',s.name,'no',s.no,'groupId',coalesce(s.group_id,''),'active',s.active,'trial',s.trial,'st',
@@ -117,6 +120,7 @@ begin
  'charges',case when r='student' then jsonb_build_object(me,(select coalesce(jsonb_object_agg(month,amount),'{}') from polyglot.charges where student_id=me)) else '{}' end,
  'deleted',case when adm then(select coalesce(jsonb_agg(x),'[]') from(select no,date,grp "group",by,debt from polyglot.deleted where chief or polyglot.in_branch(me,branch_id) order by id desc limit 200)x) else '[]' end,
  'login',(select login from polyglot.accounts where role=r and ref=me));
+ o:=o||polyglot.lms_state(r,me);
  if r='student' then o:=o||jsonb_build_object(
   'att',(select coalesce(jsonb_object_agg(group_id||'|'||date,jsonb_build_object(me,v)),'{}') from(select * from polyglot.att where student_id=me order by date desc limit 20)x),
   'grades',(select coalesce(jsonb_object_agg(group_id||'|'||date,jsonb_build_object(me,score)),'{}') from(select * from polyglot.grades where student_id=me order by date desc limit 20)x));
@@ -127,6 +131,7 @@ create function do_op(r text,me text,op text,d jsonb) returns jsonb language plp
 declare i text:=nullif(d->>'id',''); g polyglot.groups; s polyglot.students; it polyglot.items; od polyglot.orders; ru jsonb; k text; v text; n int; dt date; x jsonb; key text; t date:=polyglot.today(); adm bool:=r='admin'; tri bool;
 begin
  if op='state' then return null; end if;
+ if op in('newFile','getFile','hwList','hwGet','submitHw','saveLevel','delLevel','saveMaterial','delMaterial','saveHw','delHw','gradeHw') then return polyglot.lms_op(r,me,op,d); end if;
  if op in('buy','buyNo') then
   if r<>'student' then perform polyglot.err('Ruxsat yo‘q.'); end if;
   select * into s from polyglot.students where id=me for update;
@@ -237,9 +242,9 @@ begin
   if(d->>'date')::date>t then perform polyglot.err('Sana bugundan keyin bo‘lmasin.'); end if;
   insert into polyglot.payments(by,student_id,branch_id,amount,date,method) values(coalesce((select name from polyglot.admins where id=me),'Bosh admin'),s.id,(select branch_id from polyglot.groups where id=s.group_id),(d->>'amount')::int,(d->>'date')::date,d->>'method');
  when 'delPay' then delete from polyglot.payments where id=i;
- when 'saveGroup' then perform polyglot.ensure_charges();
-  if i is null then insert into polyglot.groups(name,course,level,branch_id,teacher_id,days,time,price) values(trim(d->>'name'),d->>'course',d->>'level',d->>'branchId',nullif(d->>'teacherId',''),d->>'days',d->>'time',(d->>'price')::int);
-  else update polyglot.groups set name=trim(d->>'name'),course=d->>'course',level=d->>'level',branch_id=d->>'branchId',teacher_id=nullif(d->>'teacherId',''),days=d->>'days',time=d->>'time',price=(d->>'price')::int where id=i; end if;
+ when 'saveGroup' then perform polyglot.ensure_charges(); if not exists(select 1 from polyglot.levels where id=d->>'levelId') then perform polyglot.err('Levelni tanlang.'); end if;
+  if i is null then insert into polyglot.groups(name,course,level_id,branch_id,teacher_id,days,time,price) values(trim(d->>'name'),d->>'course',d->>'levelId',d->>'branchId',nullif(d->>'teacherId',''),d->>'days',d->>'time',(d->>'price')::int);
+  else update polyglot.groups set name=trim(d->>'name'),course=d->>'course',level_id=d->>'levelId',branch_id=d->>'branchId',teacher_id=nullif(d->>'teacherId',''),days=d->>'days',time=d->>'time',price=(d->>'price')::int where id=i; end if;
  when 'delGroup' then if exists(select 1 from polyglot.students where group_id=i) then perform polyglot.err('Guruhda o‘quvchi bor (ketganlar ham). Avval ularni boshqa guruhga o‘tkazing.'); end if; delete from polyglot.groups where id=i;
  when 'saveBranch' then if i is null then insert into polyglot.branches(name,address) values(trim(d->>'name'),d->>'address'); else update polyglot.branches set name=trim(d->>'name'),address=d->>'address' where id=i; end if;
  when 'saveTeacher' then if coalesce(trim(d->>'name'),'')='' then perform polyglot.err('Ismni yozing.'); end if;
@@ -276,10 +281,122 @@ declare s sessions; x jsonb; begin
  if s.role is null then return jsonb_build_object('error','SESSION'); end if;
  if p_op='logout' then delete from sessions where token=s.token; return '{}'; end if;
  x:=do_op(s.role,s.ref,p_op,coalesce(p_data,'{}'));
- return jsonb_build_object('result',x)||case when p_op in('day','setAtt','setGrade','student') then '{}' else jsonb_build_object('state',state(s.role,s.ref)) end;
+ return jsonb_build_object('result',x)||case when p_op in('day','setAtt','setGrade','student','newFile','getFile','hwList','hwGet') then '{}' else jsonb_build_object('state',state(s.role,s.ref)) end;
 end $$;
 revoke all on all functions in schema polyglot from public;
 revoke all on function public.polyglot_login(text,text),public.polyglot_api(text,text,jsonb) from public;
 grant execute on function public.polyglot_login(text,text),public.polyglot_api(text,text,jsonb) to anon;
+-- ===== Level kitoblari va uy vazifasi =====
+-- Fayl o'zi Storage'da turadi (level-books, homework-files bucketlari, ikkalasi yopiq). Bu yerda uning egasi va yo'li.
+create table polyglot.files(id text primary key default polyglot.uid(),bucket text not null,path text not null unique,name text not null,mime text not null,size bigint not null check(size>0),kind text not null check(kind in('book','task','answer')),by_role text not null,by_ref text not null,created timestamptz not null default now());
+create index on polyglot.files(by_role,by_ref,created);
+create table polyglot.level_materials(id text primary key default polyglot.uid(),level_id text not null references polyglot.levels on delete cascade,title text not null check(title<>''),file_id text not null references polyglot.files,by_role text not null,by_ref text not null,by_name text not null,created timestamptz not null default now());
+create index on polyglot.level_materials(level_id);create index on polyglot.level_materials(file_id);
+create table polyglot.homework_assignments(id text primary key default polyglot.uid(),group_id text not null references polyglot.groups on delete cascade,level_id text references polyglot.levels on delete set null,title text not null check(title<>''),body text not null default '',pages text not null default '',material_id text references polyglot.level_materials on delete set null,file_id text references polyglot.files,day date not null,due timestamptz not null,by_role text not null,by_ref text not null,by_name text not null,created timestamptz not null default now());
+create index on polyglot.homework_assignments(group_id,day);create index on polyglot.homework_assignments(level_id);create index on polyglot.homework_assignments(material_id);create index on polyglot.homework_assignments(file_id);
+create table polyglot.homework_submissions(id text primary key default polyglot.uid(),assignment_id text not null references polyglot.homework_assignments on delete cascade,student_id text not null references polyglot.students on delete cascade,body text not null default '',file_id text references polyglot.files,at timestamptz not null default now(),late bool not null,score int check(score between 0 and 100),comment text not null default '',returned bool not null default false,graded_at timestamptz,unique(assignment_id,student_id));
+create index on polyglot.homework_submissions(student_id);create index on polyglot.homework_submissions(file_id);
+
+-- Qator darajasidagi ruxsatlar (state va lms_op shularni ishlatadi)
+create function polyglot.runs_group(r text,me text,g text) returns bool language sql stable as $$ select exists(select 1 from polyglot.groups x where x.id=g and((r='admin' and polyglot.in_branch(me,x.branch_id)) or(r='teacher' and x.teacher_id=me))) $$;
+create function polyglot.sees_level(r text,me text,l text) returns bool language sql stable as $$ select case r when 'admin' then true
+ when 'teacher' then exists(select 1 from polyglot.groups where teacher_id=me and level_id=l) or exists(select 1 from polyglot.levels where id=l and by_role='teacher' and by_ref=me)
+ else exists(select 1 from polyglot.students s join polyglot.groups g on g.id=s.group_id where s.id=me and s.active and g.level_id=l) end $$;
+create function polyglot.sees_hw(r text,me text,a text) returns bool language sql stable as $$ select exists(select 1 from polyglot.homework_assignments h where h.id=a and case when r='student' then h.group_id=(select group_id from polyglot.students where id=me and active) or exists(select 1 from polyglot.homework_submissions where assignment_id=a and student_id=me) else polyglot.runs_group(r,me,h.group_id) end) $$;
+create function polyglot.owns(r text,me text,br text,bf text) returns bool language sql immutable as $$ select(r='admin' and me='admin') or(r=br and me=bf) $$;
+create function polyglot.sees_file(r text,me text,f text) returns bool language sql stable as $$ select exists(select 1 from polyglot.level_materials where file_id=f and polyglot.sees_level(r,me,level_id))
+ or exists(select 1 from polyglot.homework_assignments where file_id=f and polyglot.sees_hw(r,me,id))
+ or exists(select 1 from polyglot.homework_submissions u join polyglot.homework_assignments h on h.id=u.assignment_id where u.file_id=f and case when r='student' then u.student_id=me else polyglot.runs_group(r,me,h.group_id) end) $$;
+create function polyglot.my_name(r text,me text) returns text language sql stable as $$ select coalesce(case r when 'teacher' then(select name from polyglot.teachers where id=me) when 'admin' then(select name from polyglot.admins where id=me) end,'Bosh admin') $$;
+-- Yangi yuklangan fayl faqat egasiga va 2 soat ichida biriktiriladi (3 soatdan keyin egasiz fayl o'chiriladi)
+create function polyglot.new_file_ok(r text,me text,f text,k text) returns bool language sql stable as $$ select exists(select 1 from polyglot.files where id=f and kind=k and by_role=r and by_ref=me and created>now()-interval '2 hours') $$;
+create function polyglot.lms_state(r text,me text) returns jsonb language sql stable as $$ select jsonb_build_object(
+ 'levels',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'note',note,'open',polyglot.sees_level(r,me,id),'mine',r<>'student' and polyglot.owns(r,me,by_role,by_ref)) order by ord),'[]') from polyglot.levels where r<>'student' or polyglot.sees_level(r,me,id)),
+ 'materials',(select coalesce(jsonb_agg(jsonb_build_object('id',m.id,'levelId',m.level_id,'title',m.title,'fileId',m.file_id,'mime',f.mime,'size',f.size,'by',m.by_name,'mine',r<>'student' and polyglot.owns(r,me,m.by_role,m.by_ref)) order by m.title),'[]') from polyglot.level_materials m join polyglot.files f on f.id=m.file_id where polyglot.sees_level(r,me,m.level_id)),
+ 'hwN',case when r='student' then(select count(*) from polyglot.homework_assignments h join polyglot.students s on s.id=me and s.active and s.group_id=h.group_id left join polyglot.homework_submissions u on u.assignment_id=h.id and u.student_id=me where h.due>now() and(u.id is null or u.returned))
+  else(select count(*) from polyglot.homework_submissions u join polyglot.homework_assignments h on h.id=u.assignment_id where u.score is null and not u.returned and polyglot.runs_group(r,me,h.group_id)) end) $$;
+create function polyglot.hw_json(h polyglot.homework_assignments) returns jsonb language sql stable as $$ select jsonb_build_object('id',h.id,'groupId',h.group_id,'levelId',coalesce(h.level_id,''),'title',h.title,'body',h.body,'pages',h.pages,'materialId',coalesce(h.material_id,''),'day',h.day,'due',to_char(h.due at time zone 'Asia/Tashkent','YYYY-MM-DD"T"HH24:MI'),'over',h.due<now(),'by',h.by_name,
+ 'book',(select jsonb_build_object('title',m.title,'fileId',m.file_id,'mime',f.mime) from polyglot.level_materials m join polyglot.files f on f.id=m.file_id where m.id=h.material_id),'file',(select jsonb_build_object('id',id,'name',name,'mime',mime,'size',size) from polyglot.files where id=h.file_id)) $$;
+create function polyglot.sub_json(u polyglot.homework_submissions) returns jsonb language sql stable as $$ select case when u.id is null then null else jsonb_build_object('id',u.id,'body',u.body,'at',to_char(u.at at time zone 'Asia/Tashkent','YYYY-MM-DD"T"HH24:MI'),'late',u.late,'score',u.score,'comment',u.comment,'returned',u.returned,'file',(select jsonb_build_object('id',id,'name',name,'mime',mime,'size',size) from polyglot.files where id=u.file_id)) end $$;
+
+create function polyglot.lms_op(r text,me text,op text,d jsonb) returns jsonb language plpgsql as $$
+declare i text:=nullif(d->>'id',''); f polyglot.files; h polyglot.homework_assignments; u polyglot.homework_submissions; st polyglot.students; lv text:=nullif(d->>'levelId',''); gr text:=nullif(d->>'groupId',''); fl text:=nullif(d->>'fileId',''); mt text:=nullif(d->>'materialId',''); tt text:=left(trim(coalesce(d->>'title','')),200); du timestamptz; dy date; n int; gs text[]; k text; ex text; mm text; mx bigint; x jsonb;
+begin
+ if op='newFile' then k:=d->>'kind'; ex:=lower(substring(coalesce(d->>'name','') from '\.([A-Za-z0-9]{2,5})$'));
+  if k is null or k not in('book','task','answer') or(k='answer')<>(r='student') then perform polyglot.err('Ruxsat yo‘q.'); end if;
+  mm:=case ex when 'pdf' then 'application/pdf' when 'epub' then 'application/epub+zip' when 'doc' then 'application/msword' when 'docx' then 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' when 'ppt' then 'application/vnd.ms-powerpoint' when 'pptx' then 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+   when 'mp3' then 'audio/mpeg' when 'm4a' then 'audio/mp4' when 'wav' then 'audio/wav' when 'ogg' then 'audio/ogg' when 'jpg' then 'image/jpeg' when 'jpeg' then 'image/jpeg' when 'png' then 'image/png' when 'webp' then 'image/webp' end;
+  if mm is null then perform polyglot.err('Bu turdagi faylni yuklab bo‘lmaydi. PDF, Word, PowerPoint, EPUB, rasm yoki audio tanlang.'); end if;
+  mx:=case k when 'book' then 50 else 20 end;
+  if coalesce((d->>'size')::bigint,0)<1 or(d->>'size')::bigint>mx*1048576 then perform polyglot.err('Fayl '||mx||' MB dan oshmasin.'); end if;
+  if(select count(*) from polyglot.files where by_role=r and by_ref=me and created>now()-interval '1 day')>=(case r when 'student' then 30 else 200 end) then perform polyglot.err('Bugun juda ko‘p fayl yuklandi. Ertaga urinib ko‘ring.'); end if;
+  insert into polyglot.files(bucket,path,name,mime,size,kind,by_role,by_ref) values(case k when 'book' then 'level-books' else 'homework-files' end,k||'/'||polyglot.uid()||'.'||ex,left(regexp_replace(d->>'name','[[:cntrl:]"\\/]','_','g'),200),mm,(d->>'size')::bigint,k,r,me) returning * into f;
+  return jsonb_build_object('id',f.id,'bucket',f.bucket,'path',f.path,'mime',f.mime);
+ elsif op='getFile' then select * into f from polyglot.files where id=i; if f.id is null or not polyglot.sees_file(r,me,i) then perform polyglot.err('Fayl topilmadi.'); end if;
+  return jsonb_build_object('bucket',f.bucket,'path',f.path,'name',f.name,'mime',f.mime);
+ elsif op='hwList' then return(select coalesce(jsonb_agg(z.j order by z.day desc,z.created desc),'[]') from(select a.day,a.created,polyglot.hw_json(a)||case when r='student' then jsonb_build_object('my',(select polyglot.sub_json(q) from polyglot.homework_submissions q where q.assignment_id=a.id and q.student_id=me))
+   else(select jsonb_build_object('sub',count(*),'todo',count(*) filter(where q.score is null and not q.returned),'n',(select count(*) from polyglot.students where active and group_id=a.group_id)) from polyglot.homework_submissions q where q.assignment_id=a.id) end j
+   from polyglot.homework_assignments a where(gr is null or a.group_id=gr) and(lv is null or a.level_id=lv) and a.day>polyglot.today()-60 and polyglot.sees_hw(r,me,a.id) order by a.day desc,a.created desc limit 200)z);
+ elsif op='submitHw' then if r<>'student' then perform polyglot.err('Ruxsat yo‘q.'); end if;
+  select * into st from polyglot.students where id=me; select * into h from polyglot.homework_assignments where id=i;
+  if h.id is null or not st.active or h.group_id is distinct from st.group_id then perform polyglot.err('Vazifa topilmadi.'); end if;
+  if coalesce(trim(d->>'body'),'')='' and fl is null then perform polyglot.err('Javob yozing yoki fayl qo‘shing.'); end if;
+  insert into polyglot.homework_submissions(assignment_id,student_id,late) values(i,me,now()>h.due) on conflict(assignment_id,student_id) do nothing;
+  select * into u from polyglot.homework_submissions where assignment_id=i and student_id=me for update;
+  if u.score is not null then perform polyglot.err('Vazifa baholangan, endi o‘zgartirib bo‘lmaydi.'); end if;
+  if fl is not null and fl is distinct from u.file_id and not polyglot.new_file_ok(r,me,fl,'answer') then perform polyglot.err('Faylni qaytadan yuklang.'); end if;
+  update polyglot.homework_submissions set body=left(trim(coalesce(d->>'body','')),5000),file_id=fl,at=now(),late=now()>h.due,returned=false where id=u.id; return null;
+ end if;
+ if r='student' then perform polyglot.err('Ruxsat yo‘q.'); end if;
+ case op
+ when 'saveLevel' then if coalesce(trim(d->>'name'),'')='' then perform polyglot.err('Level nomini yozing.'); end if;
+  if exists(select 1 from polyglot.levels where lower(name)=lower(trim(d->>'name')) and id is distinct from i) then perform polyglot.err('Bunday level bor.'); end if;
+  if i is null then insert into polyglot.levels(name,note,by_role,by_ref) values(left(trim(d->>'name'),40),left(trim(coalesce(d->>'note','')),300),r,me);
+  else update polyglot.levels set name=left(trim(d->>'name'),40),note=left(trim(coalesce(d->>'note','')),300) where id=i and polyglot.owns(r,me,by_role,by_ref); if not found then perform polyglot.err('Buni faqat qo‘shgan odam yoki bosh admin o‘zgartira oladi.'); end if; end if;
+ when 'delLevel' then if exists(select 1 from polyglot.groups where level_id=i) then perform polyglot.err('Bu levelda guruh bor. Avval guruhlarga boshqa level tanlang.'); end if;
+  if exists(select 1 from polyglot.level_materials where level_id=i and not polyglot.owns(r,me,by_role,by_ref)) then perform polyglot.err('Bu levelda boshqalar yuklagan kitob bor.'); end if;
+  delete from polyglot.levels where id=i and polyglot.owns(r,me,by_role,by_ref); if not found then perform polyglot.err('Buni faqat qo‘shgan odam yoki bosh admin o‘zgartira oladi.'); end if;
+ when 'saveMaterial' then if tt='' then perform polyglot.err('Nomini yozing.'); end if;
+  if lv is null or not exists(select 1 from polyglot.levels where id=lv) or not polyglot.sees_level(r,me,lv) then perform polyglot.err('Levelni tanlang.'); end if;
+  if i is null then if not polyglot.new_file_ok(r,me,fl,'book') then perform polyglot.err('Faylni qaytadan yuklang.'); end if;
+   insert into polyglot.level_materials(level_id,title,file_id,by_role,by_ref,by_name) values(lv,tt,fl,r,me,polyglot.my_name(r,me));
+  else update polyglot.level_materials set title=tt,level_id=lv where id=i and polyglot.owns(r,me,by_role,by_ref); if not found then perform polyglot.err('Buni faqat qo‘shgan odam yoki bosh admin o‘zgartira oladi.'); end if; end if;
+ when 'delMaterial' then delete from polyglot.level_materials where id=i and polyglot.owns(r,me,by_role,by_ref); if not found then perform polyglot.err('Buni faqat qo‘shgan odam yoki bosh admin o‘zgartira oladi.'); end if;
+ when 'saveHw' then if tt='' then perform polyglot.err('Vazifa nomini yozing.'); end if;
+  du:=(d->>'due')::timestamp at time zone 'Asia/Tashkent'; dy:=coalesce((d->>'day')::date,polyglot.today()); if du is null then perform polyglot.err('Muddatni tanlang.'); end if;
+  if i is not null then select * into h from polyglot.homework_assignments where id=i for update; if h.id is null or not polyglot.runs_group(r,me,h.group_id) then perform polyglot.err('Vazifa topilmadi.'); end if; gs:=array[h.group_id];
+  else if du<=now() then perform polyglot.err('Muddat hozirdan keyin bo‘lsin.'); end if;
+   select array_agg(id) into gs from polyglot.groups where(case when gr is not null then id=gr else level_id=lv end) and polyglot.runs_group(r,me,id);
+   if gs is null then perform polyglot.err(case when gr is null then 'Bu levelda sizning guruhingiz yo‘q.' else 'Bu guruh sizniki emas.' end); end if; end if;
+  if mt is not null and mt is distinct from h.material_id and exists(select 1 from polyglot.groups g where g.id=any(gs) and not exists(select 1 from polyglot.level_materials m where m.id=mt and m.level_id=g.level_id)) then perform polyglot.err('Kitob shu guruh levelidan bo‘lsin.'); end if;
+  if fl is not null and fl is distinct from h.file_id and not polyglot.new_file_ok(r,me,fl,'task') then perform polyglot.err('Faylni qaytadan yuklang.'); end if;
+  if i is null then insert into polyglot.homework_assignments(group_id,level_id,title,body,pages,material_id,file_id,day,due,by_role,by_ref,by_name) select id,level_id,tt,left(trim(coalesce(d->>'body','')),5000),left(trim(coalesce(d->>'pages','')),100),mt,fl,dy,du,r,me,polyglot.my_name(r,me) from polyglot.groups where id=any(gs); return jsonb_build_object('count',cardinality(gs));
+  else update polyglot.homework_assignments set title=tt,body=left(trim(coalesce(d->>'body','')),5000),pages=left(trim(coalesce(d->>'pages','')),100),material_id=mt,file_id=fl,day=dy,due=du where id=i; end if;
+ when 'hwGet','delHw' then select * into h from polyglot.homework_assignments where id=i; if h.id is null or not polyglot.runs_group(r,me,h.group_id) then perform polyglot.err('Vazifa topilmadi.'); end if;
+  if op='delHw' then delete from polyglot.homework_assignments where id=i; return null; end if;
+  return polyglot.hw_json(h)||jsonb_build_object('students',(select coalesce(jsonb_agg(jsonb_build_object('id',s.id,'name',s.name,'sub',polyglot.sub_json(q)) order by s.name),'[]') from polyglot.students s left join polyglot.homework_submissions q on q.assignment_id=i and q.student_id=s.id where(s.active and s.group_id=h.group_id) or q.id is not null));
+ when 'gradeHw' then select q.* into u from polyglot.homework_submissions q join polyglot.homework_assignments a on a.id=q.assignment_id where q.id=i and polyglot.runs_group(r,me,a.group_id) for update of q; if u.id is null then perform polyglot.err('Javob topilmadi.'); end if;
+  n:=(d->>'score')::int; if n not between 0 and 100 then perform polyglot.err('Ball 0 dan 100 gacha bo‘lsin.'); end if;
+  if n is null and coalesce(trim(d->>'comment'),'')='' then perform polyglot.err('Qaytarish uchun izoh yozing.'); end if;
+  update polyglot.homework_submissions set score=n,comment=left(trim(coalesce(d->>'comment','')),1000),returned=n is null,graded_at=now() where id=i;
+ else perform polyglot.err('Noma’lum amal.'); end case;
+ return null; end $$;
+
+-- Hech qayerga biriktirilmagan fayllar: fayl xizmati Storage'dan o'chirib, keyin p_done bilan tasdiqlaydi
+create function public.polyglot_files_gc(p_done text[] default '{}') returns jsonb language plpgsql security definer set search_path=polyglot,extensions,pg_temp as $$ begin
+ delete from files f where id=any(p_done) and created<now()-interval '3 hours' and not exists(select 1 from level_materials where file_id=f.id) and not exists(select 1 from homework_assignments where file_id=f.id) and not exists(select 1 from homework_submissions where file_id=f.id);
+ return(select coalesce(jsonb_agg(jsonb_build_object('id',id,'bucket',bucket,'path',path)),'[]') from(select * from files f where created<now()-interval '3 hours' and not exists(select 1 from level_materials where file_id=f.id) and not exists(select 1 from homework_assignments where file_id=f.id) and not exists(select 1 from homework_submissions where file_id=f.id) limit 50)z); end $$;
+
+-- RLS: jadvallarga to'g'ridan-to'g'ri kirish yopiq (siyosat yo'q = hech kimga ruxsat yo'q). Yagona yo'l: polyglot_login / polyglot_api.
+do $$ declare t text; begin for t in select tablename from pg_tables where schemaname='polyglot' loop execute format('alter table polyglot.%I enable row level security',t); end loop;
+ if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role nologin; end if;
+ revoke all on all functions in schema polyglot from public; revoke all on function public.polyglot_files_gc(text[]) from public,anon;
+ if exists(select 1 from pg_roles where rolname='authenticated') then revoke all on function public.polyglot_files_gc(text[]) from authenticated; end if;
+ grant execute on function public.polyglot_files_gc(text[]),public.polyglot_api(text,text,jsonb) to service_role;
+ -- Supabase Storage: yopiq bucketlar. storage.objects uchun siyosat yo'q, faylga faqat polyglot-files funksiyasi havola beradi.
+ if to_regclass('storage.buckets') is not null then
+  insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) select b,b,false,m*1048576,array['application/pdf','application/epub+zip','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','audio/mpeg','audio/mp4','audio/wav','audio/ogg','image/jpeg','image/png','image/webp'] from(values('level-books',50),('homework-files',20))z(b,m) on conflict(id) do update set public=false,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
+ end if; end $$;
+
 insert into branches(name,address) select i||'-filial',case i when 1 then 'Gagarin 86' else '' end from generate_series(1,11) i;
 reset search_path;
