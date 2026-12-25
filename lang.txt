@@ -608,3 +608,33 @@ O‘quvchi bu guruhda allaqachon bor.|The student is already in this group.|Уч
 O‘quvchining boshqa guruhi ham bor. Kartasida “Chiqarish” tugmasini bosing.|The student has another group. Use the “Remove” button on their card.|У ученика есть другая группа. Нажмите «Убрать» в его карточке.
 Bu o‘quvchining yagona guruhi.|This is the student's only group.|Это единственная группа ученика.
 Avval o‘quvchini o‘qishga qabul qiling.|Admit the student first.|Сначала примите ученика на обучение.
+Foyda|Profit|Прибыль
+Xarajat qo‘shish|Add expense|Добавить расход
+Tushum|Income|Поступления
+Xarajatlar|Expenses|Расходы
+Hali berilmagan:|Not paid out yet:|Ещё не выдано:
+Sof foyda|Net profit|Чистая прибыль
+Zarar|Loss|Убыток
+Ba’zi ustozlarning oylik sharti kiritilmagan, shuning uchun foyda ko‘proq chiqishi mumkin. Shartni “Ustozlar oyligi” bo‘limida kiriting.|Some teachers have no pay terms set, so the profit may look higher than it is. Set the terms under “Teacher pay”.|У некоторых учителей не заданы условия оплаты, поэтому прибыль может быть завышена. Укажите их в разделе «Зарплата учителей».
+O‘quvchilarning hozirgi qarzi:|Current student debt:|Текущий долг учеников:
+U tushgan oyida foydaga qo‘shiladi.|It is added to profit in the month it is paid.|Он войдёт в прибыль в месяце оплаты.
+Bu oyda hali xarajat yozilmagan.|No expenses recorded this month yet.|В этом месяце расходов пока нет.
+Oxirgi 6 oy|Last 6 months|Последние 6 месяцев
+Oylik va xarajat|Pay and expenses|Зарплата и расходы
+Yangi xarajat|New expense|Новый расход
+Xarajatni tahrirlash|Edit expense|Изменить расход
+Xarajatni o‘chirish|Delete expense|Удалить расход
+Xarajat turi|Expense type|Вид расхода
+Xarajat turini tanlang.|Choose an expense type.|Выберите вид расхода.
+Xarajat saqlandi|Expense saved|Расход сохранён
+Xarajat topilmadi.|Expense not found.|Расход не найден.
+Izoh (ixtiyoriy)|Comment (optional)|Комментарий (необязательно)
+Ijara|Rent|Аренда
+Reklama|Advertising|Реклама
+Kommunal|Utilities|Коммунальные
+Xodimlar|Staff|Персонал
+Jihoz va kitoblar|Equipment and books|Оборудование и книги
+Soliq|Taxes|Налоги
+Boshqa|Other|Другое
+Summa 1 so‘mdan 1 000 000 000 so‘mgacha bo‘lsin.|The amount must be from 1 to 1,000,000,000 UZS.|Сумма должна быть от 1 до 1 000 000 000 сум.
+Ustozlar oyligini bu yerga yozmang, dastur uni o‘zi hisoblaydi. “Xodimlar” administrator, farrosh va boshqalar uchun.|Do not enter teacher pay here; the app calculates it. “Staff” is for administrators, cleaners and others.|Не вносите сюда зарплату учителей, программа считает её сама. «Персонал»: администраторы, уборщики и другие.

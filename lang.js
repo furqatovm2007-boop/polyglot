@@ -3,7 +3,8 @@ const DICT=@@DICT@@,PREF={lang:'uz',theme:'auto'};try{Object.assign(PREF,JSON.pa
 const L=()=>PREF.lang==='en'?0:1,EN_M=['January','February','March','April','May','June','July','August','September','October','November','December'],RU_M=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'],RU_G=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],UZ_M=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'],MR=UZ_M.join('|');
 const num=x=>+String(x).replace(/\D/g,''),ru=(n,a,b,c)=>{n=num(n);const d=n%10,h=n%100;return d===1&&h!==11?a:d>1&&d<5&&(h<12||h>14)?b:c},en=(n,a)=>num(n)===1?a:a+'s';
 const N='([\\d\\s\\u00a0]+)',RX=(s,e,r)=>[RegExp('^'+s+'$'),e,r];
-const RULES=[RX('(\\d+)% chegirma',a=>`${a}% discount`,a=>`скидка ${a}%`),RX('(\\d+-\\S+)dan',a=>`from ${tr(a)}`,a=>`с ${tr(a)}`),
+const RULES=[RX('− (.+\\sso‘m)',a=>`− ${tr(a)}`,a=>`− ${tr(a)}`),RX('−(.+\\sso‘m)',a=>`−${tr(a)}`,a=>`−${tr(a)}`),
+ RX('(\\d+)% chegirma',a=>`${a}% discount`,a=>`скидка ${a}%`),RX('(\\d+-\\S+)dan',a=>`from ${tr(a)}`,a=>`с ${tr(a)}`),
  RX('(.+\\sso‘m) / bola',a=>`${tr(a)} per student`,a=>`${tr(a)} за ученика`),
  RX('Har boladan (.+\\sso‘m):',a=>`${tr(a)} per student:`,a=>`${tr(a)} за ученика:`),
  RX('Tushumdan (\\d+)%:',a=>`${a}% of income:`,a=>`${a}% от поступлений:`),
