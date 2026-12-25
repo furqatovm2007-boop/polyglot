@@ -1,4 +1,6 @@
 // Telegram bot: ota-onani o'quvchiga ulaydi va navbatdagi xabarlarni yuboradi. Token faqat TELEGRAM_BOT_TOKEN maxfiy sozlamasida.
+import './xlsx.js';
+const XL=(globalThis as any).XL;
 const U=Deno.env.get('SUPABASE_URL')!,K=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,T=(Deno.env.get('TELEGRAM_BOT_TOKEN')||'').trim();
 const SITE=Deno.env.get('SITE_URL')||'https://furqatovm2007-boop.github.io/polyglot/';
 const C={'access-control-allow-origin':'*','access-control-allow-headers':'content-type,apikey,authorization','access-control-allow-methods':'POST','cache-control':'no-store'};
@@ -9,7 +11,7 @@ async function tg(m:string,b:unknown={}):Promise<any>{try{const r=await fetch(`h
 const key=async()=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(T+':webhook')))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const say=(chat:number,text:string)=>tg('sendMessage',{chat_id:chat,text,reply_markup:{inline_keyboard:[[{text:'Dasturni ochish',web_app:{url:SITE}}]]}});
 // Haftalik zaxira nusxa: faqat bosh admin ulagan bitta chatga fayl bo'lib boradi
-async function backup(){const b=await db('bakTake');if(!b)return;const f=new FormData();f.append('chat_id',String(b.chat));f.append('caption',`🗄 Zaxira nusxa, ${b.date}\nO‘quvchilar: ${b.students}, to‘lovlar: ${b.payments}\n\nFaylni ochish shart emas, shu yerda saqlab qo‘ying va hech kimga yubormang. Kerak bo‘lsa: Sozlamalar → Zaxira nusxa → Fayldan tiklash.`);f.append('document',new Blob([JSON.stringify(b.data)],{type:'application/json'}),`smart-step-${b.date}.json`);
+async function backup(){const b=await db('bakTake');if(!b)return;const f=new FormData();f.append('chat_id',String(b.chat));f.append('caption',`🗄 Zaxira nusxa, ${b.date}\nO‘quvchilar: ${b.students}, to‘lovlar: ${b.payments}\n\nExcel’da oching: o‘quvchilar, to‘lovlar, qarzdorlar, davomat va baholar alohida varaqlarda. Faylni hech kimga yubormang.\nBazani tiklash: Sozlamalar → Zaxira nusxa → Fayldan tiklash.`);f.append('document',new Blob([await XL.make(XL.book(b.data),b.data)],{type:XL.mime}),`smart-step-${b.date}.xlsx`);
  let r:any;try{r=await(await fetch(`https://api.telegram.org/bot${T}/sendDocument`,{method:'POST',body:f})).json()}catch(_){r={ok:false,error_code:0}}
  if(r.ok)await db('bakDone',{chat:b.chat});else{console.error('backup',r.error_code);if(r.error_code===403)await db('stop',{chat:b.chat})}}
 async function flush(){for(let n=0;n<8;n++){const l=await db('take');for(const m of l){if(!m.text)continue;const r=await tg('sendMessage',{chat_id:m.chat,text:m.text});if(r.ok)continue;

@@ -130,7 +130,6 @@ Har oy avtomatik yoziladi.|Charged automatically every month.|Начисляет
 Hech kim topilmadi.|No one found.|Никого не найдено.
 Hisobni saqlash|Save charges|Сохранить начисления
 Hozirgi ID|Current ID|Текущий ID
-Hozirgi ma’lumotlarni (parollarsiz) fayl qilib yuklab oladi. Unda oxirgi 3 oy to‘lovlari va 2 haftalik davomat bor.|Downloads the current data (without passwords) as a file. It has the last 3 months of payments and 2 weeks of attendance.|Скачивает текущие данные (без паролей) файлом. В нём платежи за 3 месяца и посещаемость за 2 недели.
 ID raqam narxlari|ID number prices|Цены на ID номера
 ID raqam sotib olish|Buy an ID number|Купить ID номер
 ID raqamingiz|Your ID number|Ваш ID номер
@@ -182,10 +181,8 @@ narxni raqam bilan yozing.|enter the price as a number.|введите цену 
 Noma’lum amal.|Unknown action.|Неизвестное действие.
 Nomi|Name|Название
 Nomini yozing.|Enter a name.|Введите название.
-Nusxa yuklandi|Copy downloaded|Копия скачана
 Nusxalandi|Copied|Скопировано
 Nusxalash|Copy|Копировать
-Nusxani yuklab olish|Download a copy|Скачать копию
 Oddiy raqam|Ordinary number|Обычный номер
 Oldindan to‘lov|Prepaid|Предоплата
 Onlayn to‘lash|Pay online|Оплатить онлайн
@@ -649,7 +646,7 @@ Hammasini ko‘rsatish|Show all|Показать все
 Hozir nusxa olish|Back up now|Создать копию сейчас
 Fayldan tiklash|Restore from file|Восстановить из файла
 Nusxa olindi|Backup made|Копия создана
-Faylda o‘quvchilarning ismi, telefoni va to‘lovlari bor. Uni hech kimga yubormang. Kitob va vazifa fayllari (PDF, audio) nusxaga kirmaydi.|The file contains students’ names, phone numbers and payments. Do not send it to anyone. Book and homework files (PDF, audio) are not included.|В файле имена, телефоны и платежи учеников. Никому его не отправляйте. Файлы книг и заданий (PDF, аудио) в копию не входят.
+Excel fayl: o‘quvchilar, to‘lovlar, qarzdorlar, davomat va baholar alohida varaqlarda. Tiklash uchun ham shu fayl kerak bo‘ladi. Uni hech kimga yubormang. Kitob va vazifa fayllari (PDF, audio) nusxaga kirmaydi.|An Excel file: students, payments, debtors, attendance and grades on separate sheets. You also need this file to restore. Do not send it to anyone. Book and homework files (PDF, audio) are not included.|Файл Excel: ученики, платежи, должники, посещаемость и оценки на отдельных листах. Этот же файл нужен для восстановления. Никому его не отправляйте. Файлы книг и заданий (PDF, аудио) в копию не входят.
 Fayl yuklab olindi|File downloaded|Файл скачан
 Tiklash|Restore|Восстановить
 Nusxani tiklash|Restore backup|Восстановление копии
@@ -668,3 +665,5 @@ Ulash|Connect|Подключить
 Bu havolani o‘zingizning Telegramingizda oching va Start ni bosing. Birinchi fayl darrov keladi.|Open this link in your own Telegram and press Start. The first file arrives right away.|Откройте эту ссылку в своём Telegram и нажмите Start. Первый файл придёт сразу.
 Havolani hech kimga yubormang: kim ochsa, nusxa o‘shanga boradi. U 1 kun ishlaydi. Ulagach, sahifani yangilang va kimga ulanganini tekshiring.|Do not send this link to anyone: whoever opens it gets the backup. It works for 1 day. After connecting, refresh the page and check who is connected.|Никому не отправляйте эту ссылку: копию получит тот, кто её откроет. Она действует 1 день. После подключения обновите страницу и проверьте, кто подключён.
 Haftalik nusxa boshqa yuborilmaydi. Kechki nusxalar davom etadi.|The weekly backup will no longer be sent. Nightly backups continue.|Еженедельная копия больше не будет отправляться. Ночные копии продолжатся.
+Excel ro‘yxat|Excel list|Список в Excel
+O‘quvchilar ro‘yxati va oxirgi 3 oy to‘lovlari, chop etish yoki ko‘rish uchun.|The student list and the last 3 months of payments, for printing or viewing.|Список учеников и платежи за последние 3 месяца, для печати или просмотра.

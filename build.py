@@ -7,6 +7,7 @@ t=open('template.html').read()
 D={}
 for l in open('lang.txt').read().strip().split('\n'):
     a,e,r=l.split('|');assert a not in D,a;D[a]=[e,r]
+x=open('server/supabase/functions/polyglot-telegram/xlsx.js').read();assert t.count('@@XLSX@@')==1 and '</script' not in x;t=t.replace('@@XLSX@@',x)
 assert t.count('@@LANG@@')==1;t=t.replace('@@LANG@@',open('lang.js').read().replace('@@DICT@@',json.dumps(D,ensure_ascii=False)))
 for k,v in(('@@LOGO_BACK@@',back),('@@API@@',api)):
     assert t.count(k)==1,k;t=t.replace(k,v)
