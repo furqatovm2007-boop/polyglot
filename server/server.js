@@ -18,7 +18,7 @@ const F={polyglot_login:['p_login','p_pass'],polyglot_api:['p_token','p_op','p_d
 http.createServer((q,r)=>{const send=(c,o)=>{r.writeHead(c,{'content-type':'application/json','cache-control':'no-store'});r.end(JSON.stringify(o))};
  const m=q.url.match(/^\/rest\/v1\/rpc\/(\w+)$/);
  if(q.method==='GET'&&q.url==='/'){r.writeHead(200,{'content-type':'text/html; charset=utf-8','x-frame-options':'DENY'});return fs.createReadStream(page).pipe(r)}
- if(q.method==='GET'&&/^\/public\/logo(-full)?\.png$/.test(q.url))return fs.createReadStream(path.join(__dirname,'..'+q.url)).on('open',()=>r.writeHead(200,{'content-type':'image/png','cache-control':'max-age=3600'})).on('error',()=>{r.writeHead(404);r.end()}).pipe(r);
+ if(q.method==='GET'&&/^\/public\/logo(-full)?(-dark)?\.png$/.test(q.url))return fs.createReadStream(path.join(__dirname,'..'+q.url)).on('open',()=>r.writeHead(200,{'content-type':'image/png','cache-control':'max-age=3600'})).on('error',()=>{r.writeHead(404);r.end()}).pipe(r);
  if(/^\/files\/[\w.-]+$/.test(q.url)&&/^(GET|PUT)$/.test(q.method)){try{return file(q,r)}catch(e){r.writeHead(400);return r.end()}}
  const fx=q.url==='/functions/v1/polyglot-files';if(q.method!=='POST'||!fx&&(!m||!F[m[1]]))return send(404,{message:'Topilmadi'});
  let b='';q.on('data',c=>{b+=c;if(b.length>(m&&m[1]==='polyglot_backup'?1e8:1e6))q.destroy()});q.on('end',async()=>{try{const o=JSON.parse(b);if(fx)return send(200,await files(o));const a=F[m[1]].map(k=>k==='p_data'?JSON.stringify(o[k]||{}):o[k]);
