@@ -9,7 +9,7 @@ set search_path=polyglot,extensions,pg_temp;
 create function uid() returns text language sql volatile as $$ select replace(gen_random_uuid()::text,'-','') $$;
 create function today() returns date language sql stable as $$ select (now() at time zone 'Asia/Tashkent')::date $$;
 
-create table settings(one bool primary key default true check(one),rules jsonb not null,nop jsonb not null,demo bool not null default false,school_name text not null default 'Smart Step School',tagline text not null default 'Success Starts From Us',founder text not null default 'Parvina Khursandovna',prices jsonb not null default '{"mode":"one","one":0,"note":""}');
+create table settings(one bool primary key default true check(one),rules jsonb not null,nop jsonb not null,demo bool not null default false,school_name text not null default 'Smart Step School',tagline text not null default 'Success Starts From Us',founder text not null default 'Parvina Khursandovna',prices jsonb not null default '{"mode":"one","one":0,"note":""}',courses jsonb not null default '["General English","IELTS","TOEFL"]');
 insert into settings values(true,'{"h5":5,"h4":3,"h3":1,"h2":0,"p":5,"l":2,"5":10,"4":6,"3":3,"2":0}','{"same":1500,"stair":1000,"half":700,"pair":500,"triple":300,"tail":150,"plain":100}');
 create table accounts(login text primary key check(login ~ '^[a-z0-9._-]{3,40}$'),pass text not null,role text not null check(role in('admin','teacher','student')),ref text not null,unique(role,ref));
 create table sessions(token bytea primary key,role text not null,ref text not null,expires timestamptz not null);
@@ -106,7 +106,7 @@ declare o jsonb; st polyglot.settings; adm bool:=r='admin'; chief bool:=r='admin
 begin
  perform polyglot.ensure_charges(); select * into st from polyglot.settings;
  select coalesce(array_agg(id),'{}') into gs from polyglot.groups where(adm and polyglot.in_branch(me,branch_id)) or(r='teacher' and teacher_id=me);
- o:=jsonb_build_object('me',jsonb_build_object('role',r,'id',me,'chief',adm and me='admin','name',(select name from polyglot.admins where adm and id=me),'branchId',(select branch_id from polyglot.admins where adm and id=me)),'rules',st.rules,'prices',case when adm then st.prices end,'tg',case when adm then st.tg end,'payset',case when chief then polyglot.pay_state() end,'noPrices',st.nop,'demo',st.demo and adm and me='admin',
+ o:=jsonb_build_object('me',jsonb_build_object('role',r,'id',me,'chief',adm and me='admin','name',(select name from polyglot.admins where adm and id=me),'branchId',(select branch_id from polyglot.admins where adm and id=me)),'rules',st.rules,'prices',case when adm then st.prices end,'courses',case when adm then st.courses end,'tg',case when adm then st.tg end,'payset',case when chief then polyglot.pay_state() end,'noPrices',st.nop,'demo',st.demo and adm and me='admin',
  'admins',case when adm and me='admin' then(select coalesce(jsonb_agg(jsonb_build_object('id',a.id,'name',a.name,'phone',a.phone,'branchId',a.branch_id,'login',ac.login) order by a.name),'[]') from polyglot.admins a join polyglot.accounts ac on ac.role='admin' and ac.ref=a.id) else '[]' end,
  'branches',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'address',address) order by ord),'[]') from polyglot.branches),
  'groups',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'course',course,'level',(select l.name from polyglot.levels l where l.id=level_id),'levelId',level_id,'branchId',branch_id,'teacherId',coalesce(teacher_id,''),'days',days,'time',time)||case when(adm and id=any(gs)) or(r='student' and id=(select z.group_id from polyglot.students z where z.id=me)) then jsonb_build_object('price',price) else '{}' end),'[]') from polyglot.groups),
@@ -228,7 +228,7 @@ begin
  end if;
 
  if not adm then perform polyglot.err('Ruxsat yo‘q.'); end if;
- if me<>'admin' and op in('saveSub','delSub','savePrices','rules','nop','saveBranch','delPay','clearDemo','saveItem','delItem') then perform polyglot.err('Buni faqat bosh admin qila oladi.'); end if;
+ if me<>'admin' and op in('saveSub','delSub','payroll','saveRate','paySalary','delSalary','saveCourses','savePrices','rules','nop','saveBranch','delPay','clearDemo','saveItem','delItem') then perform polyglot.err('Buni faqat bosh admin qila oladi.'); end if;
  if me<>'admin' then
   if op in('student','setCharges','pay') and not exists(select 1 from polyglot.students z join polyglot.groups y on y.id=z.group_id where z.id=case when op='pay' then d->>'studentId' else i end and polyglot.in_branch(me,y.branch_id)) then perform polyglot.err('Bu o‘quvchi sizning filialingizda emas.'); end if;
   if op in('saveGroup','delGroup') and((i is not null and not exists(select 1 from polyglot.groups where id=i and polyglot.in_branch(me,branch_id))) or(op='saveGroup' and not polyglot.in_branch(me,d->>'branchId'))) then perform polyglot.err('Bu guruh sizning filialingizda emas.'); end if;
@@ -271,12 +271,14 @@ begin
  when 'delItem' then delete from polyglot.items where id=i;
  when 'give','cancelOrder' then select * into od from polyglot.orders where id=i for update; if od.status is distinct from 'new' then perform polyglot.err('Bu buyurtma yopilgan.'); end if;
   update polyglot.orders set status=case op when 'give' then 'given' else 'cancelled' end where id=i; if op='cancelOrder' then update polyglot.items set stock=stock+1 where id=od.item_id; end if;
+ when 'payroll','saveRate','paySalary','delSalary' then return polyglot.salary_op(op,d);
+ when 'saveCourses' then perform polyglot.save_courses(d);
  when 'savePrices' then perform polyglot.price_op(d);
  when 'rules' then select jsonb_object_agg(q,coalesce(d->>q,(select rules->>q from polyglot.settings))::int) into x from unnest(array['p','l','5','4','3','2','h5','h4','h3','h2'])q; if exists(select 1 from jsonb_each(x) e where e.value='null' or(e.value#>>'{}')::int not between 0 and 1000) then perform polyglot.err('Raqam noto‘g‘ri.'); end if; update polyglot.settings set rules=x where one;
  when 'nop' then select jsonb_object_agg(q,(d->>q)::int) into x from unnest(array['same','stair','half','pair','triple','tail','plain'])q; if exists(select 1 from jsonb_each(x) e where e.value='null' or(e.value#>>'{}')::int<1) then perform polyglot.err('Narx noto‘g‘ri.'); end if; update polyglot.settings set nop=x where one;
  when 'saveAdmin' then perform polyglot.set_account('admin',me,d->>'login',d->>'pass');
  when 'clearDemo' then if not(select demo from polyglot.settings) then perform polyglot.err('Baza allaqachon ishchi holatda.'); end if;
-  delete from polyglot.accounts where role<>'admin'; delete from polyglot.sessions where role<>'admin'; delete from polyglot.payments where true; delete from polyglot.students where true; delete from polyglot.groups where true; delete from polyglot.teachers where true; delete from polyglot.items where true; delete from polyglot.deleted where true; delete from polyglot.trials where true; delete from polyglot.nos where true; alter sequence polyglot.no_seq restart; update polyglot.settings set demo=false where one;
+  delete from polyglot.accounts where role<>'admin'; delete from polyglot.sessions where role<>'admin'; delete from polyglot.payments where true; delete from polyglot.salaries where true; delete from polyglot.students where true; delete from polyglot.groups where true; delete from polyglot.teachers where true; delete from polyglot.items where true; delete from polyglot.deleted where true; delete from polyglot.trials where true; delete from polyglot.nos where true; alter sequence polyglot.no_seq restart; update polyglot.settings set demo=false where one;
  else perform polyglot.err('Noma’lum amal.'); end case;
  return null; end $$;
 
@@ -296,7 +298,7 @@ declare s sessions; x jsonb; begin
  if s.role is null then return jsonb_build_object('error','SESSION'); end if;
  if p_op='logout' then delete from sessions where token=s.token; return '{}'; end if;
  x:=do_op(s.role,s.ref,p_op,coalesce(p_data,'{}'));
- return jsonb_build_object('result',x)||case when p_op in('day','setAtt','setGrade','student','newFile','getFile','hwList','hwGet') then '{}' else jsonb_build_object('state',state(s.role,s.ref)) end;
+ return jsonb_build_object('result',x)||case when p_op in('day','setAtt','setGrade','student','payroll','saveRate','paySalary','delSalary','newFile','getFile','hwList','hwGet') then '{}' else jsonb_build_object('state',state(s.role,s.ref)) end;
 end $$;
 revoke all on all functions in schema polyglot from public;
 revoke all on function public.polyglot_login(text,text),public.polyglot_api(text,text,jsonb) from public;
@@ -565,6 +567,40 @@ create function polyglot.pay_op(r text,me text,op text,d jsonb) returns jsonb la
   if v !~ '^\S{1,200}$' or(k<>'secret' and v !~ '^[A-Za-z0-9_-]+$') or(p='click' and k<>'secret' and v !~ '^\d+$') then perform polyglot.err('Kalit yoki ID noto‘g‘ri yozilgan.'); end if;
   x:=x||jsonb_build_object(k,v); end loop;
  insert into polyglot.pay_keys values(p,x) on conflict(provider) do update set data=excluded.data,updated=now(); return null; end $$;
+
+-- Ustozlar oyligi: belgilangan summa va/yoki shu oy tushumidan foiz. To'lov tushgan paytdagi guruh ustoziga yoziladi, guruh keyin almashsa ham o'zgarmaydi
+alter table polyglot.payments add column teacher_id text references polyglot.teachers on delete set null;
+create table polyglot.teacher_pay(teacher_id text references polyglot.teachers on delete cascade,month text check(month ~ '^\d{4}-\d\d$'),fixed int not null default 0 check(fixed>=0),pct int not null default 0 check(pct between 0 and 100),primary key(teacher_id,month));
+create table polyglot.salaries(id text primary key default polyglot.uid(),teacher_id text references polyglot.teachers on delete set null,name text not null,month text not null check(month ~ '^\d{4}-\d\d$'),amount int not null check(amount>0),date date not null,by text not null,at timestamptz not null default now(),ref text unique);
+create index on polyglot.payments(teacher_id,date);
+create index on polyglot.salaries(teacher_id,month);
+alter table polyglot.teacher_pay enable row level security;alter table polyglot.salaries enable row level security;
+create function polyglot.pay_teacher() returns trigger language plpgsql as $$ begin
+ if new.teacher_id is null then select g.teacher_id into new.teacher_id from polyglot.students s join polyglot.groups g on g.id=s.group_id where s.id=new.student_id; end if; return new; end $$;
+create trigger pay_teacher before insert on polyglot.payments for each row execute function polyglot.pay_teacher();
+create function polyglot.payroll(m text) returns jsonb language sql stable as $$ select jsonb_build_object('month',m,
+ 'rows',(select coalesce(jsonb_agg(jsonb_build_object('id',t.id,'name',t.name,'fixed',r.fixed,'pct',r.pct,'n',(select count(*) from polyglot.students s join polyglot.groups g on g.id=s.group_id where g.teacher_id=t.id and s.active and not s.trial),'got',p.got,'sum',coalesce(r.fixed,0)+round(p.got*coalesce(r.pct,0)/100.0),'paid',(select coalesce(sum(amount),0) from polyglot.salaries where teacher_id=t.id and month=m)) order by t.name),'[]')
+  from polyglot.teachers t left join lateral(select fixed,pct from polyglot.teacher_pay where teacher_id=t.id and month<=m order by month desc limit 1)r on true cross join lateral(select coalesce(sum(amount),0) got from polyglot.payments where teacher_id=t.id and date>=(m||'-01')::date and date<(m||'-01')::date+interval '1 month')p),
+ 'pays',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'amount',amount,'date',date,'by',by) order by date desc,at desc),'[]') from polyglot.salaries where month=m)) $$;
+create function polyglot.salary_op(op text,d jsonb) returns jsonb language plpgsql as $$ declare i text:=d->>'id'; m text:=d->>'month'; k text:=nullif(left(d->>'ref',60),''); nm text; dt date; begin
+ if coalesce(m,'') !~ '^\d{4}-(0[1-9]|1[0-2])$' or m>to_char(polyglot.today(),'YYYY-MM') then perform polyglot.err('Oyni tanlang.'); end if;
+ if op in('saveRate','paySalary') then select name into nm from polyglot.teachers where id=i for update; if nm is null then perform polyglot.err('O‘qituvchi topilmadi.'); end if; end if;
+ if op='saveRate' then
+  if coalesce(d->>'pct','') !~ '^\d{1,3}$' or(d->>'pct')::int>100 then perform polyglot.err('Foiz 0 dan 100 gacha bo‘lsin.'); end if;
+  if coalesce(d->>'fixed','') !~ '^\d{1,9}$' or(d->>'fixed')::int>100000000 then perform polyglot.err('Summani faqat raqam bilan yozing.'); end if;
+  delete from polyglot.teacher_pay where teacher_id=i and month>=m; insert into polyglot.teacher_pay values(i,m,(d->>'fixed')::int,(d->>'pct')::int);
+ elsif op='paySalary' then
+  if k is null or not exists(select 1 from polyglot.salaries where ref=k) then dt:=coalesce((d->>'date')::date,polyglot.today());
+   if dt>polyglot.today() then perform polyglot.err('Sana bugundan keyin bo‘lmasin.'); end if;
+   if coalesce(d->>'amount','') !~ '^\d{1,9}$' or(d->>'amount')::int not between 1 and 100000000 then perform polyglot.err('Summa 1 so‘mdan 100 000 000 so‘mgacha bo‘lsin.'); end if;
+   insert into polyglot.salaries(teacher_id,name,month,amount,date,by,ref) values(i,nm,m,(d->>'amount')::int,dt,'Bosh admin',k); end if;
+ elsif op='delSalary' then delete from polyglot.salaries where id=i; end if;
+ return polyglot.payroll(m); end $$;
+create function polyglot.save_courses(d jsonb) returns void language plpgsql as $$ declare x jsonb; begin
+ select jsonb_agg(c order by o) into x from(select trim(v) c,min(o) o from jsonb_array_elements_text(d->'list') with ordinality q(v,o) where trim(v)<>'' group by 1)z;
+ if x is null then perform polyglot.err('Kamida bitta fan yozing.'); end if;
+ if jsonb_array_length(x)>50 or exists(select 1 from jsonb_array_elements_text(x) c where length(c)>60) then perform polyglot.err('50 tagacha fan yozing, har biri 60 belgidan oshmasin.'); end if;
+ update polyglot.settings set courses=x where one; end $$;
 
 -- Faqat polyglot-telegram funksiyasi (service_role) chaqiradi
 create function public.polyglot_tg(p_op text,p_data jsonb default '{}') returns jsonb language plpgsql security definer set search_path=polyglot,extensions,pg_temp as $$ declare c bigint:=(p_data->>'chat')::bigint; s text; x jsonb; begin
