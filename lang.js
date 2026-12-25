@@ -4,7 +4,7 @@ const L=()=>PREF.lang==='en'?0:1,EN_M=['January','February','March','April','May
 const num=x=>+String(x).replace(/\D/g,''),ru=(n,a,b,c)=>{n=num(n);const d=n%10,h=n%100;return d===1&&h!==11?a:d>1&&d<5&&(h<12||h>14)?b:c},en=(n,a)=>num(n)===1?a:a+'s';
 const N='([\\d\\s\\u00a0]+)',RX=(s,e,r)=>[RegExp('^'+s+'$'),e,r];
 const WDN={Du:['Mon','Пн'],Sesh:['Tue','Вт'],Chor:['Wed','Ср'],Pay:['Thu','Чт'],Jum:['Fri','Пт'],Shan:['Sat','Сб'],Yak:['Sun','Вс']},wdT=i=>a=>a.split('-').map(x=>WDN[x][i]).join('-');
-const RULES=[RX('((?:Du|Sesh|Chor|Pay|Jum|Shan|Yak)(?:-(?:Sesh|Chor|Pay|Jum|Shan|Yak))*)',wdT(0),wdT(1)),RX('− (.+\\sso‘m)',a=>`− ${tr(a)}`,a=>`− ${tr(a)}`),RX('−(.+\\sso‘m)',a=>`−${tr(a)}`,a=>`−${tr(a)}`),
+const RULES=[RX('(\\d+) kun qoldi',a=>`${a} ${en(a,'day')} left`,a=>`через ${a} ${ru(a,'день','дня','дней')}`),RX('((?:Du|Sesh|Chor|Pay|Jum|Shan|Yak)(?:-(?:Sesh|Chor|Pay|Jum|Shan|Yak))*)',wdT(0),wdT(1)),RX('− (.+\\sso‘m)',a=>`− ${tr(a)}`,a=>`− ${tr(a)}`),RX('−(.+\\sso‘m)',a=>`−${tr(a)}`,a=>`−${tr(a)}`),
  RX('(\\d+)% chegirma',a=>`${a}% discount`,a=>`скидка ${a}%`),RX('(\\d+-\\S+)dan',a=>`from ${tr(a)}`,a=>`с ${tr(a)}`),
  RX('(.+\\sso‘m) / bola',a=>`${tr(a)} per student`,a=>`${tr(a)} за ученика`),
  RX('Har boladan (.+\\sso‘m):',a=>`${tr(a)} per student:`,a=>`${tr(a)} за ученика:`),

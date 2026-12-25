@@ -706,3 +706,22 @@ Bu ustozga beriladigan summa, kurs narxi emas.|This is what the teacher gets, no
 Bola 600 000 so‘m to‘lasa, ustozga:|If a student pays 600 000 UZS, the teacher gets:|Если ученик платит 600 000 сум, учителю:
 Shunday 10 ta bola to‘lasa:|If 10 such students pay:|Если заплатят 10 таких учеников:
 Hozir bir nechta shart birga yozilgan va ustma-ust qo‘shilyapti. Bittasini tanlab saqlang.|Several terms are set and are being added together. Choose one and save.|Сейчас записано несколько условий, и они складываются. Выберите одно и сохраните.
+Imtihonlar|Exams|Экзамены
+Imtihon belgilash|Set an exam|Назначить экзамен
+Yaqin imtihonlar|Upcoming exams|Ближайшие экзамены
+O‘tgan imtihonlar|Past exams|Прошедшие экзамены
+Hali imtihon belgilanmagan.|No exams set yet.|Экзамены пока не назначены.
+Keyingi imtihon|Next exam|Следующий экзамен
+Kiradi:|Admitted:|Допущены:
+Kirmaydi:|Not admitted:|Не допущены:
+Yangi imtihon|New exam|Новый экзамен
+Imtihonni tahrirlash|Edit exam|Изменить экзамен
+Imtihonni o‘chirish|Delete exam|Удалить экзамен
+Imtihon nomi|Exam name|Название экзамена
+Tugashi (ixtiyoriy)|Ends (optional)|Конец (необязательно)
+Xona yoki joy (ixtiyoriy)|Room or place (optional)|Кабинет или место (необязательно)
+Telegram ulagan ota-onalarga xabar boradi va imtihondan bir kun oldin eslatiladi.|Parents connected to Telegram get a message and a reminder the day before.|Родители с подключённым Telegram получат сообщение и напоминание за день до экзамена.
+Imtihon nomini yozing.|Enter the exam name.|Введите название экзамена.
+Imtihon sanasi o‘tib ketgan kun bo‘lmasin.|The exam date cannot be in the past.|Дата экзамена не может быть в прошлом.
+Imtihon topilmadi.|Exam not found.|Экзамен не найден.
+Imtihon belgilansa|When an exam is set|Когда назначен экзамен
