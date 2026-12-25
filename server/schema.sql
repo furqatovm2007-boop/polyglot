@@ -427,12 +427,12 @@ do $$ declare t text; begin for t in select tablename from pg_tables where schem
 
 -- ===== Telegram xabarlari (ota-onalarga) =====
 -- att va grades triggerlari navbatga yozadi, polyglot-telegram funksiyasi yuboradi. Xabar 10 daqiqa kutadi: xato belgi shu orada tuzatilsa, ketmaydi.
-alter table polyglot.settings add column tg jsonb not null default '{"bot":"","absent":true,"grade":true,"debt":true,"task":true,"days":[5,20]}';
+alter table polyglot.settings add column tg jsonb not null default '{"bot":"","absent":true,"grade":true,"debt":true,"task":true,"pay":true,"days":[5,20]}';
 create table polyglot.tg_links(code text primary key,student_id text not null references polyglot.students on delete cascade,expires timestamptz not null);
 create index on polyglot.tg_links(student_id);
 create table polyglot.tg_chats(chat bigint,student_id text references polyglot.students on delete cascade,at timestamptz not null default now(),primary key(chat,student_id));
 create index on polyglot.tg_chats(student_id);
-create table polyglot.tg_queue(id bigserial primary key,chat bigint not null,student_id text not null references polyglot.students on delete cascade,kind text not null check(kind in('absent','fix','grade','hw','task','debt')),key text not null,send_at timestamptz not null,sent_at timestamptz,tries int not null default 0,unique(chat,student_id,kind,key));
+create table polyglot.tg_queue(id bigserial primary key,chat bigint not null,student_id text not null references polyglot.students on delete cascade,kind text not null check(kind in('absent','fix','grade','hw','task','debt','pay','payfix')),key text not null,send_at timestamptz not null,sent_at timestamptz,tries int not null default 0,unique(chat,student_id,kind,key));
 create index on polyglot.tg_queue(student_id);create index on polyglot.tg_queue(send_at) where sent_at is null;
 alter table polyglot.tg_links enable row level security;alter table polyglot.tg_chats enable row level security;alter table polyglot.tg_queue enable row level security;
 
@@ -462,6 +462,20 @@ create function polyglot.uz_day(d date) returns text language sql immutable as $
 create function polyglot.tg_task() returns trigger language plpgsql as $$ begin
  if(select (tg->>'task')::bool from polyglot.settings) then perform polyglot.tg_push(id,'task',new.id) from polyglot.students where active and group_id=new.group_id; end if; return null; end $$;
 create trigger tg_task after insert on polyglot.homework_assignments for each row execute function polyglot.tg_task();
+create function polyglot.uz_sum(n int) returns text language sql immutable as $$ select replace(to_char(n,'FM999,999,999,999'),',',' ')||' so‘m' $$;
+create function polyglot.uz_mon(d date) returns text language sql immutable as $$ select (array['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'])[extract(month from d)::int]||' '||extract(year from d) $$;
+-- To'lov holati matni: qancha qoldi yoki oldindan to'lov qaysi oygacha yetadi (dasturdagi cover bilan bir xil hisob)
+create function polyglot.pay_status(s text) returns text language plpgsql stable as $$ declare x int:=polyglot.debt(s); c date:=date_trunc('month',polyglot.today())::date; f int; b date; n int; begin
+ if x>0 then return 'To‘lash kerak: yana '||polyglot.uz_sum(x)||'.'; elsif x=0 then return 'Qarz yo‘q, hammasi to‘langan.'; end if; x:=-x;
+ select round(g.price*(100-z.discount)/100.0)::int,case when exists(select 1 from polyglot.charges where student_id=s and month=to_char(c,'YYYY-MM')) then c else(greatest(c,date_trunc('month',z.joined)::date)-interval '1 month')::date end into f,b from polyglot.students z join polyglot.groups g on g.id=z.group_id where z.id=s and z.active and not z.trial;
+ if coalesce(f,0)=0 then return 'Oldindan to‘langan: '||polyglot.uz_sum(x)||'.'; end if; n:=x/f;
+ return 'Oldindan to‘langan: '||polyglot.uz_sum(x)||'.'||case when n>0 then E'\n'||polyglot.uz_mon((b+n*interval '1 month')::date)||' oxirigacha yopilgan.' else '' end||case when x%f>0 then E'\n'||polyglot.uz_mon((b+(n+1)*interval '1 month')::date)||' uchun '||polyglot.uz_sum(x%f)||' bor.' else '' end; end $$;
+create function polyglot.tg_pay() returns trigger language plpgsql as $$ begin
+ if tg_op='DELETE' then if old.student_id is null then return null; end if;
+  delete from polyglot.tg_queue where student_id=old.student_id and kind='pay' and key=old.id and sent_at is null;
+  if exists(select 1 from polyglot.tg_queue where student_id=old.student_id and kind='pay' and key=old.id) then perform polyglot.tg_push(old.student_id,'payfix',old.id||'|'||old.amount); end if; return null; end if;
+ if new.date>=polyglot.today()-1 and(select (tg->>'pay')::bool from polyglot.settings) then perform polyglot.tg_push(new.student_id,'pay',new.id); end if; return null; end $$;
+create trigger tg_pay after insert or delete on polyglot.payments for each row execute function polyglot.tg_pay();
 -- Matn yuborish paytida, bazaning hozirgi holatidan tuziladi. Xabar kerak bo'lmay qolgan bo'lsa, null
 create function polyglot.tg_text(s text,kd text,k text) returns text language plpgsql stable as $$ declare nm text; gr text; dt date; w text; n int; begin
  select name into nm from polyglot.students where id=s;
@@ -469,6 +483,8 @@ create function polyglot.tg_text(s text,kd text,k text) returns text language pl
   return '📗 '||nm||E'\n'||'Uy vazifasi, '||gr||': '||n||' ball ('||polyglot.five(n)||' baho)'; end if;
  if kd='task' then return(select '📝 '||nm||E'\n'||'Yangi uy vazifasi, '||g.name||': '||a.title||case when a.pages<>'' then ' ('||a.pages||'-bet)' else '' end||E'\n'||'Muddat: '||polyglot.uz_day((a.due at time zone 'Asia/Tashkent')::date)||', '||to_char(a.due at time zone 'Asia/Tashkent','HH24:MI')
   from polyglot.homework_assignments a join polyglot.groups g on g.id=a.group_id join polyglot.students z on z.id=s and z.active and z.group_id=g.id where a.id=k and a.due>now()); end if;
+ if kd='pay' then return(select '💰 '||nm||E'\n'||'To‘lov qabul qilindi: '||polyglot.uz_sum(amount)||', '||polyglot.uz_day(date)||' ('||method||').'||E'\n'||polyglot.pay_status(s) from polyglot.payments where id=k and student_id=s); end if;
+ if kd='payfix' then return '✅ Tuzatish: '||nm||E'\n'||polyglot.uz_sum(split_part(k,'|',2)::int)||' to‘lov xato yozilgan edi, bekor qilindi. Uzr so‘raymiz.'||E'\n'||polyglot.pay_status(s); end if;
  if kd='debt' then n:=polyglot.debt(s); if n<=0 then return null; end if;
   return '💳 '||nm||': to‘lov qarzi '||replace(to_char(n,'FM999,999,999,999'),',',' ')||' so‘m.'||E'\n'||'To‘lab bo‘lgan bo‘lsangiz, markazga xabar bering.'; end if;
  dt:=split_part(k,'|',2)::date; select name into gr from polyglot.groups where id=split_part(k,'|',1); if gr is null then return null; end if;
@@ -489,7 +505,7 @@ create function polyglot.tg_op(r text,me text,op text,d jsonb) returns jsonb lan
  if r<>'admin' then perform polyglot.err('Ruxsat yo‘q.'); end if;
  if op='tgSet' then if me<>'admin' then perform polyglot.err('Buni faqat bosh admin qila oladi.'); end if;
   a:=(d->>'day1')::int; b:=(d->>'day2')::int; if a is null or b is null or a not between 1 and 28 or b not between 1 and 28 then perform polyglot.err('Kun 1 dan 28 gacha bo‘lsin.'); end if;
-  update polyglot.settings set tg=tg||jsonb_build_object('absent',coalesce((d->>'absent')::bool,true),'grade',coalesce((d->>'grade')::bool,true),'debt',coalesce((d->>'debt')::bool,true),'task',coalesce((d->>'task')::bool,true),'days',jsonb_build_array(a,b)) where one; return null; end if;
+  update polyglot.settings set tg=tg||jsonb_build_object('absent',coalesce((d->>'absent')::bool,true),'grade',coalesce((d->>'grade')::bool,true),'debt',coalesce((d->>'debt')::bool,true),'task',coalesce((d->>'task')::bool,true),'pay',coalesce((d->>'pay')::bool,true),'days',jsonb_build_array(a,b)) where one; return null; end if;
  if not exists(select 1 from polyglot.students where id=i) then perform polyglot.err('O‘quvchi topilmadi.'); end if;
  if me<>'admin' and not exists(select 1 from polyglot.students s join polyglot.groups g on g.id=s.group_id where s.id=i and polyglot.in_branch(me,g.branch_id)) then perform polyglot.err('Bu o‘quvchi sizning filialingizda emas.'); end if;
  if op='tgUnlink' then delete from polyglot.tg_links where student_id=i; delete from polyglot.tg_chats where student_id=i; delete from polyglot.tg_queue where student_id=i and sent_at is null; return null; end if;
@@ -521,7 +537,7 @@ create function public.polyglot_tg(p_op text,p_data jsonb default '{}') returns 
   insert into tg_chats(chat,student_id) values(c,s) on conflict do nothing; return jsonb_build_object('name',(select name from students where id=s));
  when 'info' then return(select coalesce(jsonb_agg(z.name order by z.name),'[]') from tg_chats t join students z on z.id=t.student_id where t.chat=c);
  when 'stop' then delete from tg_chats where chat=c; delete from tg_queue where chat=c and sent_at is null; return null;
- when 'take' then
+ when 'take' then perform ensure_charges();
   with q as(update tg_queue set sent_at=now(),tries=tries+1 where id in(select id from tg_queue where sent_at is null and tries<5 and send_at between now()-interval '3 days' and now() order by send_at,id limit 25 for update skip locked) returning id,chat,student_id,kind,key)
   select coalesce(jsonb_agg(jsonb_build_object('id',id,'chat',chat,'text',tg_text(student_id,kind,key)) order by id),'[]') into x from q; return x;
  when 'retry' then update tg_queue set sent_at=null,send_at=now()+interval '2 minutes' where id=(p_data->>'id')::bigint; return null;
