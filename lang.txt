@@ -570,7 +570,6 @@ Guruhlari tushumi:|Income from their groups:|Поступления от гру�
 Belgilangan summa:|Fixed amount:|Фиксированная сумма:
 Berilgan oyliklar|Payouts|Выданные зарплаты
 Bu oy uchun hali oylik berilmagan.|Nothing paid out for this month yet.|За этот месяц зарплата ещё не выдавалась.
-Foiz shu oyda ustozning guruhlaridan haqiqatda tushgan to‘lovdan olinadi. Qarzlar tushgan oyida qo‘shiladi.|The percentage is taken from payments actually received from the teacher's groups this month. Debts count in the month they are paid.|Процент берётся с оплат, фактически полученных от групп учителя в этом месяце. Долги учитываются в месяце оплаты.
 Hozir berilayotgan summa, so‘m|Amount paid now, UZS|Выдаётся сейчас, сум
 Avans bersangiz ham shu yerga yozing, qolganini dastur o‘zi hisoblaydi.|Enter advances here too; the app works out the rest.|Аванс тоже записывайте здесь, остаток программа посчитает сама.
 Oylik berildi|Mark as paid|Выдано
@@ -579,7 +578,6 @@ Shartni o‘zgartirish|Change terms|Изменить условия
 Oylik sharti|Pay terms|Условия оплаты
 Har oy belgilangan summa, so‘m|Fixed amount per month, UZS|Фиксированная сумма в месяц, сум
 Guruhlari tushumidan foiz, %|Share of their groups' income, %|Процент от поступлений групп, %
-Faqat foiz, faqat summa yoki ikkalasini yozsa bo‘ladi. Kerak emasini bo‘sh qoldiring.|Use a percentage, a fixed amount or both. Leave the other empty.|Можно указать процент, сумму или и то и другое. Ненужное оставьте пустым.
 Foiz 0 dan 100 gacha bo‘lsin.|The percentage must be 0 to 100.|Процент должен быть от 0 до 100.
 Berilgan oylikni o‘chirish|Delete payout|Удалить выплату
 Oyni tanlang.|Choose a month.|Выберите месяц.
@@ -589,3 +587,8 @@ Har bir fanni yangi qatordan yozing|Write each subject on a new line|Кажды�
 Masalan: Shaxmat, Matematika, Robototexnika. Ochilgan guruhlar o‘zgarmaydi.|For example: Chess, Maths, Robotics. Existing groups do not change.|Например: шахматы, математика, робототехника. Открытые группы не меняются.
 Kamida bitta fan yozing.|Enter at least one subject.|Укажите хотя бы один предмет.
 50 tagacha fan yozing, har biri 60 belgidan oshmasin.|Up to 50 subjects, 60 characters each.|До 50 предметов, каждый до 60 символов.
+Foiz va har boladan summa shu oyda haqiqatda tushgan to‘lovdan hisoblanadi. Qarzlar tushgan oyida qo‘shiladi.|The percentage and the per-student amount are based on payments actually received this month. Debts count in the month they are paid.|Процент и сумма за ученика считаются по фактически полученным в этом месяце оплатам. Долги учитываются в месяце оплаты.
+Bittasini yoki bir nechtasini yozsa bo‘ladi. Kerak emasini bo‘sh qoldiring.|Use one or several of these. Leave the others empty.|Можно указать одно или несколько условий. Ненужное оставьте пустым.
+Har bir boladan, so‘m|Per student, UZS|За каждого ученика, сум
+Har bir boladan: bola bir oylik to‘lovini to‘liq to‘lasa, shu summa to‘liq beriladi, yarmini to‘lasa, yarmi.|Per student: if a student pays a full month, the teacher gets the full amount; if half, half.|За ученика: если ученик оплатил месяц полностью, учитель получает всю сумму, если половину, то половину.
+To‘langan oyliklar soni:|Monthly fees paid:|Оплачено месяцев:

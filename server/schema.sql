@@ -31,7 +31,7 @@ create index on students(group_id);
 -- Sinov darslari hisobi: o'quvchi o'chirilsa ham soni qoladi
 create table trials(id serial primary key,student_id text references students on delete set null,branch_id text references branches,date date not null,accepted date);
 create index on trials(student_id);
-create table charges(student_id text references students on delete cascade,month text check(month ~ '^\d{4}-\d\d$'),amount int not null check(amount>=0),primary key(student_id,month));
+create table charges(student_id text references students on delete cascade,month text check(month ~ '^\d{4}-\d\d$'),amount int not null check(amount>=0),full_fee int,primary key(student_id,month));
 create table payments(id text primary key default uid(),student_id text references students on delete set null,branch_id text references branches,amount int not null check(amount>0),date date not null,method text not null,at timestamptz not null default now(),by text,ref text unique);
 create index on payments(student_id);create index on payments(date);
 create table att(group_id text references groups on delete cascade,date date,student_id text references students on delete cascade,v text not null check(v in('p','l','a')),primary key(group_id,date,student_id));
@@ -83,7 +83,7 @@ create function polyglot.paid_from(j date,f date) returns date language sql immu
 create function polyglot.part(a int,d date,m text) returns int language sql stable as $$ select case when to_char(d,'YYYY-MM')>m then 0 when to_char(d,'YYYY-MM')=m and extract(day from d)>1 then(round(a::numeric*(k-extract(day from d)::int+1)/k/1000)*1000)::int else a end from(select extract(day from date_trunc('month',d)+interval '1 month -1 day')::int k)z $$;
 -- Oylik hisob bir marta yoziladi, keyin narx o'zgarsa eski oylar o'zgarmaydi
 create function ensure_charges() returns void language sql as $$
- insert into polyglot.charges select s.id,to_char(m,'YYYY-MM'),polyglot.part(round(g.price*(100-s.discount)/100.0)::int,polyglot.paid_from(s.joined,s.active_from),to_char(m,'YYYY-MM'))
+ insert into polyglot.charges select s.id,to_char(m,'YYYY-MM'),polyglot.part(round(g.price*(100-s.discount)/100.0)::int,polyglot.paid_from(s.joined,s.active_from),to_char(m,'YYYY-MM')),round(g.price*(100-s.discount)/100.0)::int
  from polyglot.students s join polyglot.groups g on g.id=s.group_id cross join lateral generate_series(date_trunc('month',s.active_from::timestamp),date_trunc('month',polyglot.today()::timestamp),'1 month') m
  where s.active and not s.trial and not exists(select 1 from polyglot.charges c where c.student_id=s.id and c.month=to_char(m,'YYYY-MM')) on conflict do nothing $$;
 create function balance(s text) returns int language sql stable as $$ select (coalesce((select sum(amount) from polyglot.coins where student_id=s),0)-coalesce((select sum(price) from polyglot.orders where student_id=s and status<>'cancelled'),0))::int $$;
@@ -568,27 +568,31 @@ create function polyglot.pay_op(r text,me text,op text,d jsonb) returns jsonb la
   x:=x||jsonb_build_object(k,v); end loop;
  insert into polyglot.pay_keys values(p,x) on conflict(provider) do update set data=excluded.data,updated=now(); return null; end $$;
 
--- Ustozlar oyligi: belgilangan summa va/yoki shu oy tushumidan foiz. To'lov tushgan paytdagi guruh ustoziga yoziladi, guruh keyin almashsa ham o'zgarmaydi
-alter table polyglot.payments add column teacher_id text references polyglot.teachers on delete set null;
-create table polyglot.teacher_pay(teacher_id text references polyglot.teachers on delete cascade,month text check(month ~ '^\d{4}-\d\d$'),fixed int not null default 0 check(fixed>=0),pct int not null default 0 check(pct between 0 and 100),primary key(teacher_id,month));
+-- Ustozlar oyligi: belgilangan summa, shu oy tushumidan foiz va/yoki har bir boladan summa (to'langan oyliklar soniga qarab). To'lov tushgan paytdagi guruh ustoziga yoziladi, guruh keyin almashsa ham o'zgarmaydi
+alter table polyglot.payments add column teacher_id text references polyglot.teachers on delete set null,add column months numeric not null default 0;
+create table polyglot.teacher_pay(teacher_id text references polyglot.teachers on delete cascade,month text check(month ~ '^\d{4}-\d\d$'),fixed int not null default 0 check(fixed>=0),pct int not null default 0 check(pct between 0 and 100),per int not null default 0 check(per>=0),primary key(teacher_id,month));
 create table polyglot.salaries(id text primary key default polyglot.uid(),teacher_id text references polyglot.teachers on delete set null,name text not null,month text not null check(month ~ '^\d{4}-\d\d$'),amount int not null check(amount>0),date date not null,by text not null,at timestamptz not null default now(),ref text unique);
 create index on polyglot.payments(teacher_id,date);
 create index on polyglot.salaries(teacher_id,month);
 alter table polyglot.teacher_pay enable row level security;alter table polyglot.salaries enable row level security;
-create function polyglot.pay_teacher() returns trigger language plpgsql as $$ begin
- if new.teacher_id is null then select g.teacher_id into new.teacher_id from polyglot.students s join polyglot.groups g on g.id=s.group_id where s.id=new.student_id; end if; return new; end $$;
+create function polyglot.pay_teacher() returns trigger language plpgsql as $$ declare f int; p bigint; begin
+ select case when new.teacher_id is null then g.teacher_id else new.teacher_id end,round(g.price*(100-s.discount)/100.0)::int into new.teacher_id,f from polyglot.students s join polyglot.groups g on g.id=s.group_id where s.id=new.student_id;
+ -- months: bu to'lov nechta to'liq oylikni yopdi (yarim to'lov 0.5, uch oylik 3). Eski qarz o'sha oyning narxida hisoblanadi
+ select coalesce(sum(amount),0) into p from polyglot.payments where student_id=new.student_id;
+ with c as(select amount,coalesce(nullif(full_fee,0),nullif(f,0)) k,sum(amount) over(order by month) e from polyglot.charges where student_id=new.student_id)
+ select coalesce((select sum(greatest(0,least(p+new.amount,e)-greatest(p,e-amount))::numeric/k) from c),0)+coalesce(greatest(0,p+new.amount-greatest(p,coalesce((select max(e) from c),0)))::numeric/nullif(f,0),0) into new.months; return new; end $$;
 create trigger pay_teacher before insert on polyglot.payments for each row execute function polyglot.pay_teacher();
 create function polyglot.payroll(m text) returns jsonb language sql stable as $$ select jsonb_build_object('month',m,
- 'rows',(select coalesce(jsonb_agg(jsonb_build_object('id',t.id,'name',t.name,'fixed',r.fixed,'pct',r.pct,'n',(select count(*) from polyglot.students s join polyglot.groups g on g.id=s.group_id where g.teacher_id=t.id and s.active and not s.trial),'got',p.got,'sum',coalesce(r.fixed,0)+round(p.got*coalesce(r.pct,0)/100.0),'paid',(select coalesce(sum(amount),0) from polyglot.salaries where teacher_id=t.id and month=m)) order by t.name),'[]')
-  from polyglot.teachers t left join lateral(select fixed,pct from polyglot.teacher_pay where teacher_id=t.id and month<=m order by month desc limit 1)r on true cross join lateral(select coalesce(sum(amount),0) got from polyglot.payments where teacher_id=t.id and date>=(m||'-01')::date and date<(m||'-01')::date+interval '1 month')p),
+ 'rows',(select coalesce(jsonb_agg(jsonb_build_object('id',t.id,'name',t.name,'fixed',r.fixed,'pct',r.pct,'per',r.per,'months',round(p.mon,2),'pctSum',round(p.got*coalesce(r.pct,0)/100.0),'perSum',round(p.mon*coalesce(r.per,0)),'n',(select count(*) from polyglot.students s join polyglot.groups g on g.id=s.group_id where g.teacher_id=t.id and s.active and not s.trial),'got',p.got,'sum',coalesce(r.fixed,0)+round(p.got*coalesce(r.pct,0)/100.0)+round(p.mon*coalesce(r.per,0)),'paid',(select coalesce(sum(amount),0) from polyglot.salaries where teacher_id=t.id and month=m)) order by t.name),'[]')
+  from polyglot.teachers t left join lateral(select fixed,pct,per from polyglot.teacher_pay where teacher_id=t.id and month<=m order by month desc limit 1)r on true cross join lateral(select coalesce(sum(amount),0) got,coalesce(sum(months),0) mon from polyglot.payments where teacher_id=t.id and date>=(m||'-01')::date and date<(m||'-01')::date+interval '1 month')p),
  'pays',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'amount',amount,'date',date,'by',by) order by date desc,at desc),'[]') from polyglot.salaries where month=m)) $$;
 create function polyglot.salary_op(op text,d jsonb) returns jsonb language plpgsql as $$ declare i text:=d->>'id'; m text:=d->>'month'; k text:=nullif(left(d->>'ref',60),''); nm text; dt date; begin
  if coalesce(m,'') !~ '^\d{4}-(0[1-9]|1[0-2])$' or m>to_char(polyglot.today(),'YYYY-MM') then perform polyglot.err('Oyni tanlang.'); end if;
  if op in('saveRate','paySalary') then select name into nm from polyglot.teachers where id=i for update; if nm is null then perform polyglot.err('O‘qituvchi topilmadi.'); end if; end if;
  if op='saveRate' then
   if coalesce(d->>'pct','') !~ '^\d{1,3}$' or(d->>'pct')::int>100 then perform polyglot.err('Foiz 0 dan 100 gacha bo‘lsin.'); end if;
-  if coalesce(d->>'fixed','') !~ '^\d{1,9}$' or(d->>'fixed')::int>100000000 then perform polyglot.err('Summani faqat raqam bilan yozing.'); end if;
-  delete from polyglot.teacher_pay where teacher_id=i and month>=m; insert into polyglot.teacher_pay values(i,m,(d->>'fixed')::int,(d->>'pct')::int);
+  if coalesce(d->>'fixed','') !~ '^\d{1,9}$' or(d->>'fixed')::int>100000000 or coalesce(d->>'per','0') !~ '^\d{1,9}$' or coalesce(d->>'per','0')::int>100000000 then perform polyglot.err('Summani faqat raqam bilan yozing.'); end if;
+  delete from polyglot.teacher_pay where teacher_id=i and month>=m; insert into polyglot.teacher_pay values(i,m,(d->>'fixed')::int,(d->>'pct')::int,coalesce(d->>'per','0')::int);
  elsif op='paySalary' then
   if k is null or not exists(select 1 from polyglot.salaries where ref=k) then dt:=coalesce((d->>'date')::date,polyglot.today());
    if dt>polyglot.today() then perform polyglot.err('Sana bugundan keyin bo‘lmasin.'); end if;
