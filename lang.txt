@@ -554,3 +554,4 @@ Narx saqlandi|Price saved|Цена сохранена
 Bu levelning narxi kiritilmagan. Bosh admin uni “Narxlar” bo‘limida kiritadi.|This level has no price. The chief admin sets it in “Prices”.|Для этого уровня не указана цена. Главный админ указывает её в разделе «Цены».
 Bu levelning narxi kiritilmagan.|This level has no price.|Для этого уровня не указана цена.
 Oylik narx:|Monthly price:|Цена в месяц:
+(1-kun bepul)|(first day free)|(первый день бесплатно)
