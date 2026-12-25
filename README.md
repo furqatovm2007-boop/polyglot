@@ -7,5 +7,5 @@ Admin, o'qituvchi va o'quvchi kabinetlari: davomat, 100 ballik baho, coin, do'ko
 - `template.html`: asosiy kod. O'zgartirgach `sh build_cloud.sh` ni ishga tushiring.
 - `lang.txt`: tarjimalar (o'zbekcha|inglizcha|ruscha), `lang.js`: til va tungi rejim.
 - `server/`: baza sxemasi va o'z serveringizga o'rnatish qo'llanmasi.
-- `public/logo.png`: logo (navbar, kirish sahifasi, ochilish animatsiyasi, favicon). Shaffof fonli kvadrat PNG, 512x512 tavsiya etiladi. Almashtirish uchun shu nom bilan ustidan yozing, qayta yig'ish shart emas.
+- `public/logo.png`: emblema (navbar, ochilish animatsiyasi, favicon). `public/logo-full.png`: yozuvli to'liq logo (kirish sahifasi). Shaffof fonli PNG.
 - `polyglot` baza sxemasi, `polyglot_*` funksiyalar va `polyglot-files` xizmati ichki nomlar: ishlayotgan bazani buzmaslik uchun o'zgartirilmagan.
