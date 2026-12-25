@@ -416,7 +416,7 @@ Faylni tanlang.|Choose a file.|Выберите файл.
 Yangi uy vazifasi|New homework|Новое задание
 Vazifani tahrirlash|Edit homework|Изменить задание
 Vazifani o‘chirish|Delete homework|Удалить задание
-Vazifa va unga yuborilgan javoblar o‘chadi. Buni qaytarib bo‘lmaydi.|The homework and all answers to it will be deleted. This cannot be undone.|Задание и все ответы на него будут удалены. Отменить это невозможно.
+Vazifa va unga yuborilgan javoblar o‘chadi. Olingan coinlar o‘quvchilarda qoladi. Buni qaytarib bo‘lmaydi.|The homework and all answers to it will be deleted. Students keep the coins they earned. This cannot be undone.|Задание и все ответы на него будут удалены. Полученные коины останутся у учеников. Отменить это невозможно.
 Kimga|For|Кому
 barcha guruhlar|all groups|все группы
 barcha filial guruhlari|groups of all branches|группы всех филиалов
@@ -463,3 +463,5 @@ Bu levelda boshqalar yuklagan kitob bor.|This level has books uploaded by others
 Bu levelda sizning guruhingiz yo‘q.|You have no group at this level.|У вас нет группы этого уровня.
 Kitob shu guruh levelidan bo‘lsin.|The book must be from this group's level.|Книга должна быть с уровня этой группы.
 Javob topilmadi.|Answer not found.|Ответ не найден.
+Dars|Lesson|Урок
+Coin ballga qarab avtomatik yoziladi.|Coins are added automatically based on the points.|Коины начисляются автоматически по баллам.

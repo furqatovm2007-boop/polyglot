@@ -10,7 +10,7 @@ create function uid() returns text language sql volatile as $$ select replace(ge
 create function today() returns date language sql stable as $$ select (now() at time zone 'Asia/Tashkent')::date $$;
 
 create table settings(one bool primary key default true check(one),rules jsonb not null,nop jsonb not null,demo bool not null default false);
-insert into settings values(true,'{"p":5,"l":2,"5":10,"4":6,"3":3,"2":0}','{"same":1500,"stair":1000,"half":700,"pair":500,"triple":300,"tail":150,"plain":100}');
+insert into settings values(true,'{"h5":5,"h4":3,"h3":1,"h2":0,"p":5,"l":2,"5":10,"4":6,"3":3,"2":0}','{"same":1500,"stair":1000,"half":700,"pair":500,"triple":300,"tail":150,"plain":100}');
 create table accounts(login text primary key check(login ~ '^[a-z0-9._-]{3,40}$'),pass text not null,role text not null check(role in('admin','teacher','student')),ref text not null,unique(role,ref));
 create table sessions(token bytea primary key,role text not null,ref text not null,expires timestamptz not null);
 create table attempts(login text not null,at timestamptz not null default now());
@@ -257,7 +257,7 @@ begin
  when 'delItem' then delete from polyglot.items where id=i;
  when 'give','cancelOrder' then select * into od from polyglot.orders where id=i for update; if od.status is distinct from 'new' then perform polyglot.err('Bu buyurtma yopilgan.'); end if;
   update polyglot.orders set status=case op when 'give' then 'given' else 'cancelled' end where id=i; if op='cancelOrder' then update polyglot.items set stock=stock+1 where id=od.item_id; end if;
- when 'rules' then select jsonb_object_agg(q,(d->>q)::int) into x from unnest(array['p','l','5','4','3','2'])q; if exists(select 1 from jsonb_each(x) e where e.value='null' or(e.value#>>'{}')::int not between 0 and 1000) then perform polyglot.err('Raqam noto‘g‘ri.'); end if; update polyglot.settings set rules=x where one;
+ when 'rules' then select jsonb_object_agg(q,coalesce(d->>q,(select rules->>q from polyglot.settings))::int) into x from unnest(array['p','l','5','4','3','2','h5','h4','h3','h2'])q; if exists(select 1 from jsonb_each(x) e where e.value='null' or(e.value#>>'{}')::int not between 0 and 1000) then perform polyglot.err('Raqam noto‘g‘ri.'); end if; update polyglot.settings set rules=x where one;
  when 'nop' then select jsonb_object_agg(q,(d->>q)::int) into x from unnest(array['same','stair','half','pair','triple','tail','plain'])q; if exists(select 1 from jsonb_each(x) e where e.value='null' or(e.value#>>'{}')::int<1) then perform polyglot.err('Narx noto‘g‘ri.'); end if; update polyglot.settings set nop=x where one;
  when 'saveAdmin' then perform polyglot.set_account('admin',me,d->>'login',d->>'pass');
  when 'clearDemo' then if not(select demo from polyglot.settings) then perform polyglot.err('Baza allaqachon ishchi holatda.'); end if;
@@ -379,6 +379,7 @@ begin
   n:=(d->>'score')::int; if n not between 0 and 100 then perform polyglot.err('Ball 0 dan 100 gacha bo‘lsin.'); end if;
   if n is null and coalesce(trim(d->>'comment'),'')='' then perform polyglot.err('Qaytarish uchun izoh yozing.'); end if;
   update polyglot.homework_submissions set score=n,comment=left(trim(coalesce(d->>'comment','')),1000),returned=n is null,graded_at=now() where id=i;
+  perform polyglot.set_coin(u.student_id,'h|'||u.assignment_id,case when n is null then 0 else(select(rules->>('h'||polyglot.five(n)))::int from polyglot.settings) end,'Uy vazifasi: '||n||' ball',coalesce((select date from polyglot.coins where student_id=u.student_id and key='h|'||u.assignment_id),polyglot.today()));
  else perform polyglot.err('Noma’lum amal.'); end case;
  return null; end $$;
 
