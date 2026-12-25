@@ -476,7 +476,7 @@ Telegram xabarlari|Telegram messages|Сообщения в Telegram
 Yuborilsin|Send|Отправлять
 Yuborilmasin|Do not send|Не отправлять
 Darsga kelmasa|When absent|Если не пришёл на урок
-Yangi uy vazifasi berilsa|When homework is assigned|Если задано домашнее задание
+Yangi uy vazifasi yoki test berilsa|When homework or a test is assigned|Если задано домашнее задание или тест
 To‘lov qabul qilinsa|When a payment is received|Когда принята оплата
 Baho olsa|When graded|Если получил оценку
 To‘lov qarzi bo‘lsa|When payment is overdue|Если есть долг по оплате
@@ -488,7 +488,7 @@ Ota-onasi hali ulanmagan.|No parent connected yet.|Родитель ещё не 
 Ota-onani ulash|Connect a parent|Подключить родителя
 Bot hali ulanmagan.|The bot is not connected yet.|Бот ещё не подключён.
 Bot:|Bot:|Бот:
-Ota-onaga bola darsga kelmasa, baho olsa, yangi uy vazifasi berilsa, to‘lov qilinsa yoki to‘lov qarzi bo‘lsa xabar boradi. Ulash uchun o‘quvchini ochib, “Ota-onani ulash” ni bosing.|Parents get a message when the child is absent, gets a grade, has new homework, a payment is made or there is a debt. To connect, open a student and tap “Connect a parent”.|Родители получают сообщение, если ребёнок не пришёл, получил оценку, получил новое домашнее задание, внесена оплата или есть долг. Для подключения откройте ученика и нажмите «Подключить родителя».
+Ota-onaga bola darsga kelmasa, baho olsa, yangi uy vazifasi yoki test berilsa, to‘lov qilinsa yoki to‘lov qarzi bo‘lsa xabar boradi. Ulash uchun o‘quvchini ochib, “Ota-onani ulash” ni bosing.|Parents get a message when the child is absent, gets a grade, has new homework or a test, a payment is made or there is a debt. To connect, open a student and tap “Connect a parent”.|Родители получают сообщение, если ребёнок не пришёл, получил оценку, получил новое домашнее задание или тест, внесена оплата или есть долг. Для подключения откройте ученика и нажмите «Подключить родителя».
 Qayta ulash|Reconnect|Подключить заново
 Botni ulash|Connect the bot|Подключить бота
 Telegram bot hali ulanmagan. Bosh admin Sozlamalarda ulaydi.|The Telegram bot is not connected yet. The chief admin connects it in Settings.|Telegram-бот ещё не подключён. Главный админ подключает его в настройках.
@@ -745,3 +745,75 @@ Buni guruhlaringiz o‘quvchilari va admin ko‘radi.|Students in your groups an
 Fasl bezagi|Seasonal decor|Сезонное оформление
 Bor|On|Вкл
 Yo‘q|Off|Выкл
+Vazifalar|Homework|Задания
+Testlar|Tests|Тесты
+Uy vazifasi va test|Homework and tests|Домашнее задание и тесты
+Test tuzish|Create a test|Создать тест
+Yangi test|New test|Новый тест
+Testni tahrirlash|Edit test|Изменить тест
+Testni joylash|Publish the test|Опубликовать тест
+Test joylandi|Test published|Тест опубликован
+Test nomi|Test title|Название теста
+Test nomini yozing.|Enter the test title.|Введите название теста.
+Test topilmadi.|Test not found.|Тест не найден.
+Test muddati tugagan.|The test deadline has passed.|Срок теста истёк.
+Hali test yo‘q.|No tests yet.|Тестов пока нет.
+‹ Barcha testlar|‹ All tests|‹ Все тесты
+‹ Orqaga|‹ Back|‹ Назад
+Necha daqiqa beriladi|Time allowed, minutes|Сколько минут даётся
+Vaqt 1 dan 300 daqiqagacha bo‘lsin.|The time must be from 1 to 300 minutes.|Время должно быть от 1 до 300 минут.
+Savollar|Questions|Вопросы
+Savol matni|Question text|Текст вопроса
+Savol qo‘shish|Add a question|Добавить вопрос
+Variant qo‘shish|Add an option|Добавить вариант
+To‘g‘ri javobning yonidagi doirachani belgilang.|Mark the circle next to the correct answer.|Отметьте кружок рядом с верным ответом.
+Matndan qo‘yish|Paste as text|Вставить текстом
+Word yoki Telegramdagi testni ko‘chirib, shu yerga qo‘ying. To‘g‘ri javob oldiga * qo‘ying yoki oxirida javoblarni yozing: 1-A 2-C.|Copy a test from Word or Telegram and paste it here. Put * before the correct option, or list the answers at the end: 1-A 2-C.|Скопируйте тест из Word или Telegram и вставьте сюда. Поставьте * перед верным вариантом или напишите ответы в конце: 1-A 2-C.
+Test matni|Test text|Текст теста
+Savol topilmadi. Savolni “1.”, variantlarni “A)” bilan boshlang.|No questions found. Start questions with “1.” and options with “A)”.|Вопросы не найдены. Начинайте вопросы с «1.», а варианты с «A)».
+Savollar soni 1 dan 100 gacha bo‘lsin.|There must be 1 to 100 questions.|Вопросов должно быть от 1 до 100.
+Har bir savolda matn, kamida 2 ta variant va to‘g‘ri javob bo‘lsin.|Each question needs text, at least 2 options and a correct answer.|В каждом вопросе нужны текст, минимум 2 варианта и верный ответ.
+Shu baho uchun kamida nechta to‘g‘ri javob kerak:|Correct answers needed for each grade:|Сколько верных ответов нужно для оценки:
+Chegaralarni tekshiring|Check the limits|Проверьте границы
+Baholar chegarasini to‘g‘ri yozing: 3 dan 5 gacha o‘sib borsin va savollar sonidan oshmasin.|Check the grade limits: they must rise from 3 to 5 and not exceed the number of questions.|Проверьте границы оценок: они должны расти от 3 до 5 и не превышать число вопросов.
+Testni boshlagan o‘quvchi bor. Matn va to‘g‘ri javobni tuzatsangiz, natijalar qayta hisoblanadi. Savol va variantlar soni o‘zgarmaydi.|A student has already started this test. If you fix the text or the correct answer, results are recalculated. The number of questions and options stays the same.|Кто-то уже начал тест. Если исправить текст или верный ответ, результаты пересчитаются. Число вопросов и вариантов не меняется.
+Testni boshlagan o‘quvchi bor: savol va variantlar sonini o‘zgartirib bo‘lmaydi.|A student has already started: the number of questions and options cannot change.|Кто-то уже начал тест: число вопросов и вариантов менять нельзя.
+Test saqlanmagan|Test not saved|Тест не сохранён
+Chiqsangiz, yozganlaringiz o‘chadi.|If you leave, what you wrote will be lost.|Если выйти, написанное пропадёт.
+Saqlamay chiqish|Leave without saving|Выйти без сохранения
+Testni o‘chirish|Delete test|Удалить тест
+Test va uning natijalari o‘chadi. Olingan coinlar o‘quvchilarda qoladi. Buni qaytarib bo‘lmaydi.|The test and its results will be deleted. Students keep the coins they earned. This cannot be undone.|Тест и его результаты будут удалены. Полученные коины останутся у учеников. Это нельзя отменить.
+Natijalar|Results|Результаты
+Boshlangan|Started|Начат
+Hozir yechyapti|Taking it now|Решает сейчас
+Topshirmagan|Not taken|Не сдавал(а)
+Xatolari|Mistakes|Ошибки
+Javobi:|Answer:|Ответ:
+To‘g‘risi:|Correct:|Верно:
+Hammasi to‘g‘ri.|All correct.|Всё верно.
+To‘g‘ri|Correct|Верно
+Xato|Wrong|Ошибка
+Javob berilmagan|Not answered|Нет ответа
+Javoblarim|My answers|Мои ответы
+Qaysi savolda xato qilganingiz muddat tugagach shu yerda ko‘rinadi.|After the deadline you will see here which questions you got wrong.|После окончания срока здесь будет видно, в каких вопросах вы ошиблись.
+Test boshlangan, vaqt ketyapti.|The test has started, time is running.|Тест начат, время идёт.
+Davom ettirish|Continue|Продолжить
+Siz bu testni topshirmagansiz.|You did not take this test.|Вы не сдавали этот тест.
+Siz bu testni topshirgansiz. Ikkinchi imkon yo‘q.|You have already taken this test. There is no second try.|Вы уже сдали этот тест. Второй попытки нет.
+Testni faqat bir marta yechasiz. Boshlaganingizdan keyin vaqt to‘xtamaydi, sahifani yopsangiz ham.|You can take the test only once. Once you start, the time does not stop, even if you close the page.|Тест можно пройти только один раз. После начала время не останавливается, даже если закрыть страницу.
+Testni boshlash|Start the test|Начать тест
+Boshlash|Start|Начать
+Qolgan vaqt|Time left|Осталось времени
+Belgilandi|Answered|Отмечено
+Internet uzildi. Javoblar ulanish tiklanganda saqlanadi.|No internet. Answers will be saved when you are back online.|Нет интернета. Ответы сохранятся, когда связь восстановится.
+Testni yakunlash|Finish the test|Завершить тест
+Yakunlash|Finish|Завершить
+Yakunlagach, javoblarni o‘zgartirib bo‘lmaydi.|After finishing you cannot change the answers.|После завершения ответы изменить нельзя.
+Test yakunlandi|Test finished|Тест завершён
+Vaqt tugadi.|Time is up.|Время вышло.
+Vaqt tugadi. Saqlangan javoblar hisoblanadi.|Time is up. The saved answers count.|Время вышло. Сохранённые ответы будут засчитаны.
+Rasmi|Picture|Картинка
+Sovg‘a rasmi|Gift picture|Картинка подарка
+Rasmni olib tashlash|Remove the picture|Убрать картинку
+Belgi, rasm bo‘lmasa (emoji)|Emoji, if there is no picture|Эмодзи, если нет картинки
+Rasm ochilmadi. JPG yoki PNG rasm tanlang.|The image did not open. Choose a JPG or PNG.|Изображение не открылось. Выберите JPG или PNG.
