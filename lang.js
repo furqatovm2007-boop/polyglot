@@ -7,6 +7,8 @@ const RULES=[
  RX('Salom, (.+)!',a=>`Hello, ${a}!`,a=>`Привет, ${a}!`),
  RX('(\\d+)-filial',a=>`Branch ${a}`,a=>`Филиал ${a}`),
  RX(N+' ta o‘quvchi|'+N+' o‘quvchi',(a,b)=>`${a||b} ${en(a||b,'student')}`,(a,b)=>`${a||b} ${ru(a||b,'ученик','ученика','учеников')}`),
+ RX('(Click|Payme) orqali to‘lov tez orada ishga tushadi\\. Hozircha markazda to‘lang\\.',a=>`Payment by ${a} is coming soon. For now, pay at the centre.`,a=>`Оплата через ${a} скоро заработает. Пока оплачивайте в центре.`),
+ RX('(Click|Payme) kalitlari serverdan o‘chiriladi\\.',a=>`The ${a} keys will be deleted from the server.`,a=>`Ключи ${a} будут удалены с сервера.`),
  RX('Ulangan: (\\d+) kishi',a=>`Connected: ${a}`,a=>`Подключено: ${a} чел.`),
  RX('(.+) bo‘yicha Telegram xabarlari hech kimga bormaydi\\.',a=>`Nobody will get Telegram messages about ${a}.`,a=>`Никто не будет получать сообщения в Telegram об ученике ${a}.`),
  RX(N+' kishi',a=>`${a} ${en(a,'student')}`,a=>`${a} чел.`),

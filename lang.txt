@@ -495,3 +495,13 @@ Ota-onaga bola darsga kelmasa, baho olsa yoki to‘lov qarzi bo‘lsa xabar bora
 Qayta ulash|Reconnect|Подключить заново
 Botni ulash|Connect the bot|Подключить бота
 Telegram bot hali ulanmagan. Bosh admin Sozlamalarda ulaydi.|The Telegram bot is not connected yet. The chief admin connects it in Settings.|Telegram-бот ещё не подключён. Главный админ подключает его в настройках.
+Click va Payme|Click and Payme|Click и Payme
+Shartnomadan keyin berilgan ID va kalitlarni shu yerga kiriting. Maxfiy kalit faqat serverda saqlanadi va qayta ko‘rsatilmaydi.|Enter the IDs and keys you get after signing the contract. The secret key is kept only on the server and is never shown again.|Введите ID и ключи, полученные после подписания договора. Секретный ключ хранится только на сервере и больше не показывается.
+Kalit saqlangan, to‘lov hali yoqilmagan|Key saved, payments are not on yet|Ключ сохранён, оплата ещё не включена
+Kalit kiritilmagan|No key entered|Ключ не введён
+Kalit qo‘shish|Add key|Добавить ключ
+Maxfiy kalit|Secret key|Секретный ключ
+Kalitni saqlash to‘lovni o‘zi yoqmaydi. Avval ulab, sinab ko‘rish kerak.|Saving the key does not turn payments on. They must be connected and tested first.|Сохранение ключа не включает оплату. Сначала её нужно подключить и проверить.
+Kalitni o‘chirish|Delete key|Удалить ключ
+Hamma katakni to‘ldiring.|Fill in all fields.|Заполните все поля.
+Kalit yoki ID noto‘g‘ri yozilgan.|The key or ID is not written correctly.|Ключ или ID указан неверно.

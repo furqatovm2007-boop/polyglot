@@ -99,7 +99,7 @@ declare o jsonb; st polyglot.settings; adm bool:=r='admin'; chief bool:=r='admin
 begin
  perform polyglot.ensure_charges(); select * into st from polyglot.settings;
  select coalesce(array_agg(id),'{}') into gs from polyglot.groups where(adm and polyglot.in_branch(me,branch_id)) or(r='teacher' and teacher_id=me);
- o:=jsonb_build_object('me',jsonb_build_object('role',r,'id',me,'chief',adm and me='admin','name',(select name from polyglot.admins where adm and id=me),'branchId',(select branch_id from polyglot.admins where adm and id=me)),'rules',st.rules,'tg',case when adm then st.tg end,'noPrices',st.nop,'demo',st.demo and adm and me='admin',
+ o:=jsonb_build_object('me',jsonb_build_object('role',r,'id',me,'chief',adm and me='admin','name',(select name from polyglot.admins where adm and id=me),'branchId',(select branch_id from polyglot.admins where adm and id=me)),'rules',st.rules,'tg',case when adm then st.tg end,'payset',case when chief then polyglot.pay_state() end,'noPrices',st.nop,'demo',st.demo and adm and me='admin',
  'admins',case when adm and me='admin' then(select coalesce(jsonb_agg(jsonb_build_object('id',a.id,'name',a.name,'phone',a.phone,'branchId',a.branch_id,'login',ac.login) order by a.name),'[]') from polyglot.admins a join polyglot.accounts ac on ac.role='admin' and ac.ref=a.id) else '[]' end,
  'branches',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'address',address) order by ord),'[]') from polyglot.branches),
  'groups',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'course',course,'level',(select l.name from polyglot.levels l where l.id=level_id),'levelId',level_id,'branchId',branch_id,'teacherId',coalesce(teacher_id,''),'days',days,'time',time)||case when adm and id=any(gs) then jsonb_build_object('price',price) else '{}' end),'[]') from polyglot.groups),
@@ -132,6 +132,7 @@ declare i text:=nullif(d->>'id',''); g polyglot.groups; s polyglot.students; it 
 begin
  if op='state' then return null; end if;
  if op in('tgLink','tgUnlink','tgSet') then return polyglot.tg_op(r,me,op,d); end if;
+ if op in('payKeys','payKeysDel') then return polyglot.pay_op(r,me,op,d); end if;
  if op in('newFile','getFile','hwList','hwGet','submitHw','saveLevel','delLevel','saveMaterial','delMaterial','saveHw','delHw','gradeHw') then return polyglot.lms_op(r,me,op,d); end if;
  if op in('buy','buyNo') then
   if r<>'student' then perform polyglot.err('Ruxsat yo‘q.'); end if;
@@ -407,13 +408,13 @@ create table polyglot.tg_links(code text primary key,student_id text not null re
 create index on polyglot.tg_links(student_id);
 create table polyglot.tg_chats(chat bigint,student_id text references polyglot.students on delete cascade,at timestamptz not null default now(),primary key(chat,student_id));
 create index on polyglot.tg_chats(student_id);
-create table polyglot.tg_queue(id bigserial primary key,chat bigint not null,student_id text not null references polyglot.students on delete cascade,kind text not null check(kind in('absent','fix','grade','debt')),key text not null,send_at timestamptz not null,sent_at timestamptz,tries int not null default 0,unique(chat,student_id,kind,key));
+create table polyglot.tg_queue(id bigserial primary key,chat bigint not null,student_id text not null references polyglot.students on delete cascade,kind text not null check(kind in('absent','fix','grade','hw','debt')),key text not null,send_at timestamptz not null,sent_at timestamptz,tries int not null default 0,unique(chat,student_id,kind,key));
 create index on polyglot.tg_queue(student_id);create index on polyglot.tg_queue(send_at) where sent_at is null;
 alter table polyglot.tg_links enable row level security;alter table polyglot.tg_chats enable row level security;alter table polyglot.tg_queue enable row level security;
 
 create function polyglot.tg_push(s text,kd text,k text) returns void language sql as $$
  insert into polyglot.tg_queue(chat,student_id,kind,key,send_at) select chat,s,kd,k,now()+interval '10 minutes' from polyglot.tg_chats where student_id=s
- on conflict(chat,student_id,kind,key) do update set send_at=excluded.send_at,sent_at=null,tries=0 where excluded.kind='grade' $$;
+ on conflict(chat,student_id,kind,key) do update set send_at=excluded.send_at,sent_at=null,tries=0 where excluded.kind in('grade','hw') $$;
 create function polyglot.tg_att() returns trigger language plpgsql as $$ declare k text; begin
  if tg_op='DELETE' then delete from polyglot.tg_queue where student_id=old.student_id and kind='absent' and key=old.group_id||'|'||old.date and sent_at is null; return null; end if;
  if new.date<polyglot.today()-1 then return null; end if; k:=new.group_id||'|'||new.date;
@@ -429,9 +430,15 @@ create function polyglot.tg_grade() returns trigger language plpgsql as $$ begin
  if(select (tg->>'grade')::bool from polyglot.settings) then perform polyglot.tg_push(new.student_id,'grade',new.group_id||'|'||new.date); end if; return null; end $$;
 create trigger tg_grade after insert or delete or update of score on polyglot.grades for each row execute function polyglot.tg_grade();
 
+create function polyglot.tg_hw() returns trigger language plpgsql as $$ begin
+ if new.score is null then delete from polyglot.tg_queue where student_id=new.student_id and kind='hw' and key=new.id and sent_at is null;
+ elsif new.score is distinct from old.score and(select (tg->>'grade')::bool from polyglot.settings) then perform polyglot.tg_push(new.student_id,'hw',new.id); end if; return null; end $$;
+create trigger tg_hw after update of score on polyglot.homework_submissions for each row execute function polyglot.tg_hw();
 -- Matn yuborish paytida, bazaning hozirgi holatidan tuziladi. Xabar kerak bo'lmay qolgan bo'lsa, null
 create function polyglot.tg_text(s text,kd text,k text) returns text language plpgsql stable as $$ declare nm text; gr text; dt date; w text; n int; begin
  select name into nm from polyglot.students where id=s;
+ if kd='hw' then select q.score,a.title into n,gr from polyglot.homework_submissions q join polyglot.homework_assignments a on a.id=q.assignment_id where q.id=k; if n is null then return null; end if;
+  return '📗 '||nm||E'\n'||'Uy vazifasi, '||gr||': '||n||' ball ('||polyglot.five(n)||' baho)'; end if;
  if kd='debt' then n:=polyglot.debt(s); if n<=0 then return null; end if;
   return '💳 '||nm||': to‘lov qarzi '||replace(to_char(n,'FM999,999,999,999'),',',' ')||' so‘m.'||E'\n'||'To‘lab bo‘lgan bo‘lsangiz, markazga xabar bering.'; end if;
  dt:=split_part(k,'|',2)::date; select name into gr from polyglot.groups where id=split_part(k,'|',1); if gr is null then return null; end if;
@@ -459,6 +466,23 @@ create function polyglot.tg_op(r text,me text,op text,d jsonb) returns jsonb lan
  if(select tg->>'bot' from polyglot.settings)='' then perform polyglot.err('Telegram bot hali ulanmagan. Bosh admin Sozlamalarda ulaydi.'); end if;
  c:=encode(extensions.gen_random_bytes(12),'hex'); insert into polyglot.tg_links values(c,i,now()+interval '7 days');
  return jsonb_build_object('url','https://t.me/'||(select tg->>'bot' from polyglot.settings)||'?start='||c); end $$;
+
+-- ===== Click va Payme kalitlari =====
+-- Maxfiy kalit bazadan tashqariga chiqmaydi: bosh adminga faqat "saqlangan" belgisi ko'rinadi. To'lov xizmati (callback) hali yozilmagan.
+create table polyglot.pay_keys(provider text primary key check(provider in('click','payme')),data jsonb not null,updated timestamptz not null default now());
+alter table polyglot.pay_keys enable row level security;
+create function polyglot.pay_state() returns jsonb language sql stable as $$ select coalesce(jsonb_object_agg(provider,(data-'secret')||'{"secret":true}'),'{}') from polyglot.pay_keys $$;
+create function polyglot.pay_op(r text,me text,op text,d jsonb) returns jsonb language plpgsql as $$ declare p text:=d->>'provider'; o jsonb; x jsonb:='{}'; k text; v text; begin
+ if r<>'admin' or me<>'admin' then perform polyglot.err('Buni faqat bosh admin qila oladi.'); end if;
+ if p is null or p not in('click','payme') then perform polyglot.err('Noma’lum amal.'); end if;
+ if op='payKeysDel' then delete from polyglot.pay_keys where provider=p; return null; end if;
+ select data into o from polyglot.pay_keys where provider=p;
+ foreach k in array case p when 'click' then array['merchant_id','service_id','merchant_user_id','secret'] else array['merchant_id','secret'] end loop
+  v:=trim(coalesce(d->>k,'')); if v='' and k='secret' then v:=coalesce(o->>k,''); end if;
+  if v='' then perform polyglot.err('Hamma katakni to‘ldiring.'); end if;
+  if v !~ '^\S{1,200}$' or(k<>'secret' and v !~ '^[A-Za-z0-9_-]+$') or(p='click' and k<>'secret' and v !~ '^\d+$') then perform polyglot.err('Kalit yoki ID noto‘g‘ri yozilgan.'); end if;
+  x:=x||jsonb_build_object(k,v); end loop;
+ insert into polyglot.pay_keys values(p,x) on conflict(provider) do update set data=excluded.data,updated=now(); return null; end $$;
 
 -- Faqat polyglot-telegram funksiyasi (service_role) chaqiradi
 create function public.polyglot_tg(p_op text,p_data jsonb default '{}') returns jsonb language plpgsql security definer set search_path=polyglot,extensions,pg_temp as $$ declare c bigint:=(p_data->>'chat')::bigint; s text; x jsonb; begin
