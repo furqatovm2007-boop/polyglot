@@ -185,7 +185,7 @@ begin
   select rules into ru from polyglot.settings; key:=g.id||'|'||dt;
   if op='setAtt' then for k,v in select * from jsonb_each_text(d->'marks') loop
     if not exists(select 1 from polyglot.member where student_id=k and group_id=g.id) and not exists(select 1 from polyglot.att where group_id=g.id and date=dt and student_id=k) then perform polyglot.err('O‘quvchi bu guruhda emas.'); end if;
-    if v='a' then perform polyglot.old_mark(r,me,at) from polyglot.grades where group_id=g.id and date=dt and student_id=k; end if;
+    if v='a' and dt<t and not(adm and me='admin') and exists(select 1 from polyglot.grades where group_id=g.id and date=dt and student_id=k) then perform polyglot.err('O‘tgan kunning bahosini faqat bosh admin o‘zgartira oladi.'); end if;
     if v is null then delete from polyglot.att where group_id=g.id and date=dt and student_id=k;
     else insert into polyglot.att values(g.id,dt,k,v) on conflict(group_id,date,student_id) do update set v=excluded.v; end if;
     perform polyglot.set_coin(k,'a|'||key,case when v in('p','l') then(ru->>v)::int else 0 end,case v when 'p' then 'Darsga keldi' else 'Darsga kechikib keldi' end,dt);
@@ -193,7 +193,7 @@ begin
    end loop;
   else k:=d->>'studentId'; n:=(d->>'score')::int;
    if not exists(select 1 from polyglot.member where student_id=k and group_id=g.id) and not exists(select 1 from polyglot.grades where group_id=g.id and date=dt and student_id=k) then perform polyglot.err('O‘quvchi bu guruhda emas.'); end if;
-   perform polyglot.old_mark(r,me,at) from polyglot.grades where group_id=g.id and date=dt and student_id=k and score is distinct from n;
+   if dt<t and not(adm and me='admin') and n is distinct from(select score from polyglot.grades where group_id=g.id and date=dt and student_id=k) then perform polyglot.err('O‘tgan kunga bahoni faqat bosh admin qo‘ya oladi.'); end if;
    if n is null then delete from polyglot.grades where group_id=g.id and date=dt and student_id=k;
    else if n not between 0 and 100 then perform polyglot.err('Ball 0 dan 100 gacha bo‘lsin.'); end if;
     if exists(select 1 from polyglot.att where group_id=g.id and date=dt and student_id=k and att.v='a') then perform polyglot.err('O‘quvchi bu darsga kelmagan.'); end if;

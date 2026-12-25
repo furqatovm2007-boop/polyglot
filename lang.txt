@@ -837,7 +837,9 @@ Imtihon hali bo‘lmagan.|The exam has not taken place yet.|Экзамен ещ�
 Bu o‘quvchi guruhda emas.|This student is not in the group.|Этого ученика нет в группе.
 Qo‘yilgan ballari ham o‘chadi.|The scores entered will be deleted too.|Поставленные баллы тоже удалятся.
 Eski bahoni faqat bosh admin o‘zgartira oladi.|Only the chief admin can change an old grade.|Старую оценку может изменить только главный администратор.
-Qo‘yilgan bahoni shu kuni tuzatsa bo‘ladi. Keyin uni faqat bosh admin o‘zgartira oladi.|A grade can be corrected on the day it is entered. After that only the chief admin can change it.|Оценку можно исправить в день, когда она поставлена. Потом её может изменить только главный администратор.
+Bahoni shu kunning o‘zida qo‘yib, tuzatsa bo‘ladi. O‘tgan kunga faqat bosh admin baho qo‘yadi.|Grades are entered and corrected on the same day. Only the chief admin can enter a grade for a past day.|Оценка ставится и исправляется в тот же день. За прошедший день оценку ставит только главный администратор.
+O‘tgan kunga bahoni faqat bosh admin qo‘ya oladi.|Only the chief admin can enter a grade for a past day.|Оценку за прошедший день может поставить только главный администратор.
+O‘tgan kunning bahosini faqat bosh admin o‘zgartira oladi.|Only the chief admin can change a past day’s grade.|Оценку за прошедший день может изменить только главный администратор.
 Ballar qanday ishlaydi?|How do the points work?|Как работают баллы?
 Boshqa ko‘rsatilmasin|Don’t show again|Больше не показывать
 Yakuniy ballar, Excel|Final scores, Excel|Итоговые баллы, Excel
