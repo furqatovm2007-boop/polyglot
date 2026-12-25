@@ -92,8 +92,6 @@ Davomat|Attendance|Посещаемость
 Davomat yo‘q|Not marked|Не отмечено
 Do‘kon|Shop|Магазин
 Do‘konda hali sovg‘a yo‘q.|No gifts in the shop yet.|В магазине пока нет подарков.
-Du-Chor-Jum|Mon-Wed-Fri|Пн-Ср-Пт
-Sesh-Pay-Shan|Tue-Thu-Sat|Вт-Чт-Сб
 Ertaga|Tomorrow|Завтра
 Excel uchun yuklash|Download for Excel|Скачать для Excel
 Faol|Active|Активные
@@ -694,3 +692,6 @@ Boshlanishi|Starts|Начало
 Tugashi|Ends|Конец
 Tugash vaqtini tanlang.|Choose the end time.|Выберите время окончания.
 Tugash vaqti boshlanishidan keyin bo‘lsin.|The end time must be after the start time.|Время окончания должно быть позже начала.
+Har kuni|Every day|Каждый день
+Dars kunlari|Lesson days|Дни занятий
+Dars kunlarini tanlang.|Choose the lesson days.|Выберите дни занятий.
