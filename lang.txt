@@ -481,6 +481,7 @@ Telegram xabarlari|Telegram messages|Сообщения в Telegram
 Yuborilsin|Send|Отправлять
 Yuborilmasin|Do not send|Не отправлять
 Darsga kelmasa|When absent|Если не пришёл на урок
+Yangi uy vazifasi berilsa|When homework is assigned|Если задано домашнее задание
 Baho olsa|When graded|Если получил оценку
 To‘lov qarzi bo‘lsa|When payment is overdue|Если есть долг по оплате
 Qarz eslatmasi, oyning kuni|Debt reminder, day of month|Напоминание о долге, день месяца
@@ -491,7 +492,7 @@ Ota-onasi hali ulanmagan.|No parent connected yet.|Родитель ещё не 
 Ota-onani ulash|Connect a parent|Подключить родителя
 Bot hali ulanmagan.|The bot is not connected yet.|Бот ещё не подключён.
 Bot:|Bot:|Бот:
-Ota-onaga bola darsga kelmasa, baho olsa yoki to‘lov qarzi bo‘lsa xabar boradi. Ulash uchun o‘quvchini ochib, “Ota-onani ulash” ni bosing.|Parents get a message when the child is absent, gets a grade or has a payment debt. To connect, open a student and tap “Connect a parent”.|Родители получают сообщение, если ребёнок не пришёл, получил оценку или есть долг. Для подключения откройте ученика и нажмите «Подключить родителя».
+Ota-onaga bola darsga kelmasa, baho olsa, yangi uy vazifasi berilsa yoki to‘lov qarzi bo‘lsa xabar boradi. Ulash uchun o‘quvchini ochib, “Ota-onani ulash” ni bosing.|Parents get a message when the child is absent, gets a grade, has new homework or has a payment debt. To connect, open a student and tap “Connect a parent”.|Родители получают сообщение, если ребёнок не пришёл, получил оценку, получил новое домашнее задание или есть долг. Для подключения откройте ученика и нажмите «Подключить родителя».
 Qayta ulash|Reconnect|Подключить заново
 Botni ulash|Connect the bot|Подключить бота
 Telegram bot hali ulanmagan. Bosh admin Sozlamalarda ulaydi.|The Telegram bot is not connected yet. The chief admin connects it in Settings.|Telegram-бот ещё не подключён. Главный админ подключает его в настройках.
