@@ -725,3 +725,23 @@ Imtihon nomini yozing.|Enter the exam name.|Введите название эк
 Imtihon sanasi o‘tib ketgan kun bo‘lmasin.|The exam date cannot be in the past.|Дата экзамена не может быть в прошлом.
 Imtihon topilmadi.|Exam not found.|Экзамен не найден.
 Imtihon belgilansa|When an exam is set|Когда назначен экзамен
+Yangiliklar|News|Новости
+Yangilik|News|Новость
+Yangilik qo‘shish|Add news|Добавить новость
+Hali yangilik yo‘q.|No news yet.|Новостей пока нет.
+Yangi yangilik|New post|Новая новость
+Yangilikni tahrirlash|Edit post|Изменить новость
+Yangilikni o‘chirish|Delete post|Удалить новость
+Yangilik topilmadi.|Post not found.|Новость не найдена.
+Kimga ko‘rinadi|Who can see it|Кто увидит
+Hammaga|Everyone|Всем
+Hamma guruhlarimga|All my groups|Всем моим группам
+Ustozning hamma guruhlariga|All the teacher's groups|Всем группам учителя
+Filialimdagi hammaga|Everyone in my branch|Всем в моём филиале
+Sarlavha|Title|Заголовок
+Matni|Text|Текст
+Sarlavhani yozing.|Enter a title.|Введите заголовок.
+Buni guruhlaringiz o‘quvchilari va admin ko‘radi.|Students in your groups and the admin will see this.|Это увидят ученики ваших групп и админ.
+Fasl bezagi|Seasonal decor|Сезонное оформление
+Bor|On|Вкл
+Yo‘q|Off|Выкл
