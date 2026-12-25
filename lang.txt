@@ -817,3 +817,22 @@ Sovg‘a rasmi|Gift picture|Картинка подарка
 Rasmni olib tashlash|Remove the picture|Убрать картинку
 Belgi, rasm bo‘lmasa (emoji)|Emoji, if there is no picture|Эмодзи, если нет картинки
 Rasm ochilmadi. JPG yoki PNG rasm tanlang.|The image did not open. Choose a JPG or PNG.|Изображение не открылось. Выберите JPG или PNG.
+Yakuniy ball|Final score|Итоговый балл
+Hozircha|So far|Пока
+Darsdagi baho|Class grades|Оценки на уроках
+Vazifa va test|Homework and tests|Домашние задания и тесты
+Darsdagi baho, %|Class grades, %|Оценки на уроках, %
+Vazifa va test, %|Homework and tests, %|Домашние задания и тесты, %
+Imtihon, %|Exam, %|Экзамен, %
+Uchalasining yig‘indisi 100 bo‘lsin. Kerak bo‘lmagan qismga 0 yozing.|The three must add up to 100. Enter 0 for a part you do not need.|Сумма трёх должна быть 100. Для ненужной части укажите 0.
+Muddatida topshirilmagan vazifa va test 0 ball hisoblanadi. O‘zgartirsangiz, hamma o‘quvchining yakuniy bali qayta hisoblanadi.|Homework and tests not submitted on time count as 0 points. If you change this, every student’s final score is recalculated.|Домашние задания и тесты, не сданные в срок, считаются как 0 баллов. При изменении итоговый балл всех учеников пересчитается.
+Foizlar yig‘indisi 100 bo‘lsin.|The percentages must add up to 100.|Сумма процентов должна быть 100.
+Imtihon ballari|Exam scores|Баллы за экзамен
+Ball qo‘yish|Enter scores|Поставить баллы
+Ball qo‘yilgan:|Scored:|Оценено:
+Ball hali qo‘yilmagan|Not scored yet|Балл ещё не поставлен
+Bu guruhda o‘quvchi yo‘q.|There are no students in this group.|В этой группе нет учеников.
+Ball 0 dan 100 gacha. Imtihon topshirmagan o‘quvchining katagini bo‘sh qoldiring.|Scores are 0 to 100. Leave the box empty for a student who did not take the exam.|Баллы от 0 до 100. Если ученик не сдавал экзамен, оставьте поле пустым.
+Imtihon hali bo‘lmagan.|The exam has not taken place yet.|Экзамен ещё не прошёл.
+Bu o‘quvchi guruhda emas.|This student is not in the group.|Этого ученика нет в группе.
+Qo‘yilgan ballari ham o‘chadi.|The scores entered will be deleted too.|Поставленные баллы тоже удалятся.
