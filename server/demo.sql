@@ -14,7 +14,7 @@ begin
  for x in select st.id sid,st.no,gr.id gid,dd::date d from polyglot.students st join polyglot.groups gr on gr.id=st.group_id cross join generate_series(td-20,td-1,'1 day') dd where st.joined<=dd and extract(dow from dd) in(select unnest(case gr.days when 'odd' then array[1,3,5] else array[2,4,6] end)) loop
   q:=(x.no*7+extract(day from x.d)::int*5)%12; v:=case q when 0 then 'a' when 1 then 'l' else 'p' end;
   insert into polyglot.att values(x.gid,x.d,x.sid,v); if v<>'a' then perform polyglot.set_coin(x.sid,'a|'||x.gid||'|'||x.d,(ru->>v)::int,case v when 'p' then 'Darsga keldi' else 'Darsga kechikib keldi' end,x.d);
-   n:=case when x.no%7=3 then 40+q*2 else 66+(x.no*11+q*5)%35 end; insert into polyglot.grades values(x.gid,x.d,x.sid,n); perform polyglot.set_coin(x.sid,'b|'||x.gid||'|'||x.d,(ru->>polyglot.five(n))::int,n||' ball ('||polyglot.five(n)||' baho)',x.d); end if; end loop;
+   n:=case when x.no%7=3 then 40+q*2 else 66+(x.no*11+q*5)%35 end; insert into polyglot.grades values(x.gid,x.d,x.sid,n,x.d+interval '12 hours'); perform polyglot.set_coin(x.sid,'b|'||x.gid||'|'||x.d,(ru->>polyglot.five(n))::int,n||' ball ('||polyglot.five(n)||' baho)',x.d); end if; end loop;
  insert into polyglot.items(emoji,name,price,stock) values('🖊️','Ruchka',20,50),('📓','Daftar',40,30),('📚','Ingliz tilida kitob',150,8),('🥤','Termokrujka',250,5),('👕','Futbolka',400,4),('🎧','Quloqchin',900,1);
  update polyglot.levels l set price=(select max(price) from polyglot.groups where level_id=l.id and price>0) where exists(select 1 from polyglot.groups where level_id=l.id and price>0);
  update polyglot.settings set demo=true,prices=prices||'{"mode":"level"}' where one;

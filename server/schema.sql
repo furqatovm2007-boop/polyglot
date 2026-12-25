@@ -41,7 +41,7 @@ create table payments(id text primary key default uid(),student_id text referenc
 create index on payments(student_id);create index on payments(date);
 create table att(group_id text references groups on delete cascade,date date,student_id text references students on delete cascade,v text not null check(v in('p','l','a')),primary key(group_id,date,student_id));
 create index on att(student_id);create index on att(date);
-create table grades(group_id text references groups on delete cascade,date date,student_id text references students on delete cascade,score int not null check(score between 0 and 100),primary key(group_id,date,student_id));
+create table grades(group_id text references groups on delete cascade,date date,student_id text references students on delete cascade,score int not null check(score between 0 and 100),at timestamptz not null default now(),primary key(group_id,date,student_id));
 create index on grades(student_id);create index on grades(date);
 create table coins(student_id text references students on delete cascade,key text,amount int not null,reason text not null,date date not null,primary key(student_id,key));
 create table items(id text primary key default uid(),emoji text not null default '',name text not null check(name<>''),price int not null check(price>0),stock int not null check(stock>=0));
@@ -185,6 +185,7 @@ begin
   select rules into ru from polyglot.settings; key:=g.id||'|'||dt;
   if op='setAtt' then for k,v in select * from jsonb_each_text(d->'marks') loop
     if not exists(select 1 from polyglot.member where student_id=k and group_id=g.id) and not exists(select 1 from polyglot.att where group_id=g.id and date=dt and student_id=k) then perform polyglot.err('O‘quvchi bu guruhda emas.'); end if;
+    if v='a' then perform polyglot.old_mark(r,me,at) from polyglot.grades where group_id=g.id and date=dt and student_id=k; end if;
     if v is null then delete from polyglot.att where group_id=g.id and date=dt and student_id=k;
     else insert into polyglot.att values(g.id,dt,k,v) on conflict(group_id,date,student_id) do update set v=excluded.v; end if;
     perform polyglot.set_coin(k,'a|'||key,case when v in('p','l') then(ru->>v)::int else 0 end,case v when 'p' then 'Darsga keldi' else 'Darsga kechikib keldi' end,dt);
@@ -192,6 +193,7 @@ begin
    end loop;
   else k:=d->>'studentId'; n:=(d->>'score')::int;
    if not exists(select 1 from polyglot.member where student_id=k and group_id=g.id) and not exists(select 1 from polyglot.grades where group_id=g.id and date=dt and student_id=k) then perform polyglot.err('O‘quvchi bu guruhda emas.'); end if;
+   perform polyglot.old_mark(r,me,at) from polyglot.grades where group_id=g.id and date=dt and student_id=k and score is distinct from n;
    if n is null then delete from polyglot.grades where group_id=g.id and date=dt and student_id=k;
    else if n not between 0 and 100 then perform polyglot.err('Ball 0 dan 100 gacha bo‘lsin.'); end if;
     if exists(select 1 from polyglot.att where group_id=g.id and date=dt and student_id=k and att.v='a') then perform polyglot.err('O‘quvchi bu darsga kelmagan.'); end if;
@@ -217,6 +219,7 @@ begin
   v:=nullif(d->>'groupId','');
   if op='saveEnroll' then return polyglot.enroll_op(r,me,op,d); end if; if op='leaveGroup' then return polyglot.enroll_op(r,me,op,d); end if;
   if v is distinct from s.group_id and i is not null then
+   perform polyglot.level_ok(i,v);
    if s.group_id is not null and not polyglot.runs_group(r,me,s.group_id) then perform polyglot.err('Asosiy guruhini faqat o‘sha guruh admini o‘zgartira oladi.'); end if;
    if exists(select 1 from polyglot.enroll where student_id=i and group_id=v) then perform polyglot.err('O‘quvchi bu guruhda allaqachon bor.'); end if;
    if v is null and exists(select 1 from polyglot.enroll where student_id=i) then perform polyglot.err('O‘quvchining boshqa guruhi ham bor. Kartasida “Chiqarish” tugmasini bosing.'); end if;
@@ -274,7 +277,7 @@ begin
  when 'delSub' then if exists(select 1 from polyglot.groups gg join polyglot.teachers tt on tt.id=gg.teacher_id where tt.admin_ref=i) then perform polyglot.err('Bu administrator dars beradi. Avval guruhlariga boshqa ustoz tayinlang.'); end if;
   delete from polyglot.teachers where admin_ref=i; delete from polyglot.admins where id=i; if not found then perform polyglot.err('Administrator topilmadi.'); end if;
   delete from polyglot.accounts where role='admin' and ref=i; delete from polyglot.sessions where role='admin' and ref=i;
- when 'student' then return jsonb_build_object('tg',(select count(*) from polyglot.tg_chats where student_id=i),'charges',polyglot.charges_json(i),'payments',(select coalesce(jsonb_agg(q),'[]') from(select id,amount,date,method,by from polyglot.payments where student_id=i order by date desc,at desc)q));
+ when 'student' then return jsonb_build_object('tg',(select count(*) from polyglot.tg_chats where student_id=i),'charges',polyglot.charges_json(i),'grades',(select coalesce(jsonb_agg(jsonb_build_object('g',group_id,'d',date,'s',score) order by date desc),'[]') from polyglot.grades where student_id=i and(me='admin' or polyglot.runs_group(r,me,group_id))),'payments',(select coalesce(jsonb_agg(q),'[]') from(select id,amount,date,method,by from polyglot.payments where student_id=i order by date desc,at desc)q));
  when 'setCharges' then for k,v in select * from jsonb_each_text(d->'charges') loop update polyglot.charges set amount=v::int where student_id=i and month=left(k,7) and slot=substr(k,9); end loop;
  when 'pay' then select * into s from polyglot.students where id=d->>'studentId' for update; if s.id is null then perform polyglot.err('O‘quvchini tanlang.'); end if;
   if(d->>'date')::date>t then perform polyglot.err('Sana bugundan keyin bo‘lmasin.'); end if;
@@ -287,6 +290,7 @@ begin
  when 'delPay' then delete from polyglot.payments where id=i;
  when 'saveGroup' then perform polyglot.ensure_charges(); d:=d||jsonb_build_object('days',case d->>'days' when '135' then 'odd' when '246' then 'even' else d->>'days' end); if not coalesce(d->>'days' in('odd','even') or d->>'days' ~ '^1?2?3?4?5?6?7?$' and d->>'days'<>'',false) then perform polyglot.err('Dars kunlarini tanlang.'); end if; if d->>'timeEnd'<>'' and not coalesce(d->>'timeEnd' ~ '^([01]\d|2[0-3]):[0-5]\d$' and d->>'timeEnd'>d->>'time',false) then perform polyglot.err('Tugash vaqti boshlanishidan keyin bo‘lsin.'); end if; if not exists(select 1 from polyglot.levels where id=d->>'levelId') then perform polyglot.err('Levelni tanlang.'); end if;
   if polyglot.price_for(d->>'levelId') is null then perform polyglot.err('Bu levelning narxi kiritilmagan. Bosh admin uni “Narxlar” bo‘limida kiritadi.'); end if;
+  if i is not null then perform polyglot.group_up(i,d->>'levelId'); end if;
   if i is null then insert into polyglot.groups(name,course,level_id,branch_id,teacher_id,days,time,time_end,price) values(trim(d->>'name'),d->>'course',d->>'levelId',d->>'branchId',nullif(d->>'teacherId',''),d->>'days',d->>'time',nullif(d->>'timeEnd',''),polyglot.price_for(d->>'levelId'));
   else update polyglot.groups set name=trim(d->>'name'),course=d->>'course',level_id=d->>'levelId',branch_id=d->>'branchId',teacher_id=nullif(d->>'teacherId',''),days=d->>'days',time=d->>'time',time_end=case when d ? 'timeEnd' then nullif(d->>'timeEnd','') when time_end>d->>'time' then time_end end,price=polyglot.price_for(d->>'levelId') where id=i; end if;
  when 'delGroup' then if exists(select 1 from polyglot.member where group_id=i) then perform polyglot.err('Guruhda o‘quvchi bor (ketganlar ham). Avval ularni boshqa guruhga o‘tkazing.'); end if; delete from polyglot.groups where id=i;
@@ -457,7 +461,8 @@ begin
  when 'gradeHw' then select q.* into u from polyglot.homework_submissions q join polyglot.homework_assignments a on a.id=q.assignment_id where q.id=i and polyglot.runs_group(r,me,a.group_id) for update of q; if u.id is null then perform polyglot.err('Javob topilmadi.'); end if;
   n:=(d->>'score')::int; if n not between 0 and 100 then perform polyglot.err('Ball 0 dan 100 gacha bo‘lsin.'); end if;
   if n is null and coalesce(trim(d->>'comment'),'')='' then perform polyglot.err('Qaytarish uchun izoh yozing.'); end if;
-  update polyglot.homework_submissions set score=n,comment=left(trim(coalesce(d->>'comment','')),1000),returned=n is null,graded_at=now() where id=i;
+  if u.score is distinct from n and u.score is not null then perform polyglot.old_mark(r,me,u.graded_at); end if;
+  update polyglot.homework_submissions set score=n,comment=left(trim(coalesce(d->>'comment','')),1000),returned=n is null,graded_at=case when u.score is not distinct from n then graded_at else now() end where id=i;
   perform polyglot.set_coin(u.student_id,'h|'||u.assignment_id,case when n is null then 0 else(select(rules->>('h'||polyglot.five(n)))::int from polyglot.settings) end,'Uy vazifasi: '||n||' ball',coalesce((select date from polyglot.coins where student_id=u.student_id and key='h|'||u.assignment_id),polyglot.today()));
  else perform polyglot.err('Noma’lum amal.'); end case;
  return null; end $$;
@@ -608,7 +613,7 @@ create function polyglot.tg_op(r text,me text,op text,d jsonb) returns jsonb lan
 create table polyglot.exams(id text primary key default polyglot.uid(),group_id text not null references polyglot.groups on delete cascade,title text not null check(title<>''),day date not null,time text not null check(time ~ '^\d\d:\d\d$'),time_end text check(time_end ~ '^\d\d:\d\d$' and time_end>time),place text not null default '',changed timestamptz not null default now());
 create index on polyglot.exams(group_id,day);create index on polyglot.exams(day);
 alter table polyglot.exams enable row level security;
-create table polyglot.exam_marks(exam_id text references polyglot.exams on delete cascade,student_id text references polyglot.students on delete cascade,score int not null check(score between 0 and 100),primary key(exam_id,student_id));
+create table polyglot.exam_marks(exam_id text references polyglot.exams on delete cascade,student_id text references polyglot.students on delete cascade,score int not null check(score between 0 and 100),at timestamptz not null default now(),primary key(exam_id,student_id));
 create index on polyglot.exam_marks(student_id);
 alter table polyglot.exam_marks enable row level security;
 create function polyglot.exam_state(r text,me text,gs text[]) returns jsonb language sql stable as $$ select coalesce(jsonb_agg(jsonb_build_object('id',id,'groupId',group_id,'title',title,'day',day,'time',time,'timeEnd',coalesce(time_end,''),'place',place)||case when r='student' then jsonb_build_object('my',(select score from polyglot.exam_marks where exam_id=x.id and student_id=me)) else jsonb_build_object('marked',(select count(*) from polyglot.exam_marks where exam_id=x.id)) end order by day,time,title),'[]') from polyglot.exams x
@@ -752,6 +757,7 @@ create function polyglot.mark_op(r text,me text,op text,d jsonb) returns jsonb l
  if jsonb_typeof(d->'marks') is distinct from 'object' then perform polyglot.err('Raqam noto‘g‘ri.'); end if;
  for k,v in select * from jsonb_each_text(d->'marks') loop
   if not polyglot.in_group(k,e.group_id) and not exists(select 1 from polyglot.exam_marks where exam_id=e.id and student_id=k) then perform polyglot.err('Bu o‘quvchi guruhda emas.'); end if;
+  perform polyglot.old_mark(r,me,at) from polyglot.exam_marks where exam_id=e.id and student_id=k and score::text is distinct from v;
   if v is null then delete from polyglot.exam_marks where exam_id=e.id and student_id=k; continue; end if;
   if v !~ '^\d{1,3}$' or v::int>100 then perform polyglot.err('Ball 0 dan 100 gacha bo‘lsin.'); end if;
   insert into polyglot.exam_marks values(e.id,k,v::int) on conflict(exam_id,student_id) do update set score=excluded.score where exam_marks.score<>excluded.score; end loop; return null; end $$;
@@ -762,6 +768,23 @@ create trigger tg_mark after insert or delete or update of score on polyglot.exa
 create function polyglot.mark_text(s text,k text) returns text language sql stable as $$ select '🎓 '||z.name||E'\n'||'Imtihon natijasi: '||e.title||' ('||g.name||')'||E'\n'||'Ball: '||m.score||' ('||polyglot.five(m.score)||' baho)'
  ||case when(f->>'full')::bool then E'\n'||'Yakuniy ball: '||floor((f->>'f')::numeric)||' ('||polyglot.five(floor((f->>'f')::numeric)::int)||' baho)' else '' end
  from polyglot.exam_marks m join polyglot.exams e on e.id=m.exam_id join polyglot.groups g on g.id=e.group_id join polyglot.students z on z.id=m.student_id cross join lateral polyglot.fin(s,g.id) f where m.exam_id=k and m.student_id=s $$;
+
+-- ===== Eski baholar va keyingi daraja =====
+-- Baho qo'yilgan kuni tuzatiladi, keyin uni faqat bosh admin o'zgartiradi
+create function polyglot.old_mark(r text,me text,a timestamptz) returns void language plpgsql as $$ begin
+ if not(r='admin' and me='admin') and(a at time zone 'Asia/Tashkent')::date<polyglot.today() then perform polyglot.err('Eski bahoni faqat bosh admin o‘zgartira oladi.'); end if; end $$;
+-- a levelidan b leveli yuqorimi: A1, B2 kabi nomlar o'zaro nomi bilan, qolgani ro'yxatdagi tartib bilan
+create function polyglot.level_up(a text,b text) returns bool language sql stable as $$ select case when x.name ~* '^[ABC][0-2]' and y.name ~* '^[ABC][0-2]' then upper(left(x.name,2))<upper(left(y.name,2)) or(upper(left(x.name,2))=upper(left(y.name,2)) and x.ord<y.ord) else x.ord<y.ord end from polyglot.levels x,polyglot.levels y where x.id=a and y.id=b $$;
+-- Shu kursning pastroq levelidagi oxirgi guruhida o'rtachasi 60 dan past bo'lsa, yuqori levelga o'tolmaydi
+create function polyglot.level_ok(s text,g text) returns void language plpgsql as $$ declare t polyglot.groups; v numeric; begin
+ select * into t from polyglot.groups where id=g; if t.id is null then return; end if;
+ if exists(select 1 from polyglot.member m join polyglot.groups x on x.id=m.group_id where m.student_id=s and x.course=t.course and(x.level_id=t.level_id or polyglot.level_up(t.level_id,x.level_id))) then return; end if;
+ select avg(k.score) into v from polyglot.grades k join polyglot.groups x on x.id=k.group_id where k.student_id=s and x.course=t.course and polyglot.level_up(x.level_id,t.level_id) group by x.id order by max(k.date) desc,x.id limit 1;
+ if v<60 then perform polyglot.err('Darsdagi o‘rtacha bali '||floor(v)||'. Keyingi darajaga o‘tish uchun kamida 60 ball kerak.'); end if; end $$;
+create function polyglot.group_up(g text,l text) returns void language plpgsql as $$ declare n text; begin
+ if not coalesce((select polyglot.level_up(level_id,l) from polyglot.groups where id=g),false) then return; end if;
+ select string_agg(z.name,', ' order by z.name) into n from(select z.name from polyglot.students z join polyglot.member m on m.student_id=z.id and m.group_id=g join polyglot.grades k on k.student_id=z.id and k.group_id=g where z.active group by z.id,z.name having avg(k.score)<60)z;
+ if n is not null then perform polyglot.err('O‘rtachasi 60 dan past, keyingi darajaga o‘tolmaydi: '||n||'. Avval ularni boshqa guruhga o‘tkazing.'); end if; end $$;
 
 -- ===== Click va Payme kalitlari =====
 -- Maxfiy kalit bazadan tashqariga chiqmaydi: bosh adminga faqat "saqlangan" belgisi ko'rinadi. To'lov xizmati (callback) hali yozilmagan.
@@ -805,7 +828,7 @@ create function polyglot.enroll_op(r text,me text,op text,d jsonb) returns jsonb
  if s.group_id=v then perform polyglot.err('O‘quvchi bu guruhda allaqachon bor.'); end if;
  dt:=coalesce((d->>'joined')::date,e.joined,polyglot.today()); n:=coalesce((d->>'discount')::int,e.discount,0);
  if dt>polyglot.today() then perform polyglot.err('Sana bugundan keyin bo‘lmasin.'); end if; if n not between 0 and 100 then perform polyglot.err('Chegirma 0 dan 100 gacha bo‘lsin.'); end if;
- if e.student_id is null then if not coalesce((d->>'add')::bool,false) then perform polyglot.err('O‘quvchi bu guruhda emas.'); end if; insert into polyglot.enroll values(i,v,dt,dt,n); return null; end if;
+ if e.student_id is null then if not coalesce((d->>'add')::bool,false) then perform polyglot.err('O‘quvchi bu guruhda emas.'); end if; perform polyglot.level_ok(i,v); insert into polyglot.enroll values(i,v,dt,dt,n); return null; end if;
  if coalesce((d->>'add')::bool,false) then perform polyglot.err('O‘quvchi bu guruhda allaqachon bor.'); end if;
  update polyglot.enroll set discount=n,joined=dt,active_from=case when dt<>e.joined then dt else active_from end where student_id=i and group_id=v;
  if dt<>e.joined then f:=round(g.price*(100-e.discount)/100.0)::int; update polyglot.charges c set amount=polyglot.part(f,dt+1,c.month) where c.student_id=i and c.slot=v and c.month=to_char(e.active_from,'YYYY-MM') and c.amount=polyglot.part(f,polyglot.paid_from(e.joined,e.active_from),c.month); end if;

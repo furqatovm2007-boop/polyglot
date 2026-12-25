@@ -836,3 +836,23 @@ Ball 0 dan 100 gacha. Imtihon topshirmagan o‘quvchining katagini bo‘sh qoldi
 Imtihon hali bo‘lmagan.|The exam has not taken place yet.|Экзамен ещё не прошёл.
 Bu o‘quvchi guruhda emas.|This student is not in the group.|Этого ученика нет в группе.
 Qo‘yilgan ballari ham o‘chadi.|The scores entered will be deleted too.|Поставленные баллы тоже удалятся.
+Eski bahoni faqat bosh admin o‘zgartira oladi.|Only the chief admin can change an old grade.|Старую оценку может изменить только главный администратор.
+Qo‘yilgan bahoni shu kuni tuzatsa bo‘ladi. Keyin uni faqat bosh admin o‘zgartira oladi.|A grade can be corrected on the day it is entered. After that only the chief admin can change it.|Оценку можно исправить в день, когда она поставлена. Потом её может изменить только главный администратор.
+Ballar qanday ishlaydi?|How do the points work?|Как работают баллы?
+Boshqa ko‘rsatilmasin|Don’t show again|Больше не показывать
+Yakuniy ballar, Excel|Final scores, Excel|Итоговые баллы, Excel
+Darsdagi baholari|Class grades|Оценки на уроках
+Hali baho yo‘q.|No grades yet.|Оценок пока нет.
+Hali o‘quvchi yo‘q.|No students yet.|Учеников пока нет.
+A’lo|Excellent|Отлично
+Yaxshi|Good|Хорошо
+Qoniqarli|Fair|Удовл.
+Yiqildi|Fail|Неуд.
+✓ Imtihonga kiradi|✓ Admitted to the exam|✓ Допускается к экзамену
+✓ Keyingi darajaga o‘ta oladi|✓ Can move to the next level|✓ Может перейти на следующий уровень
+✗ Imtihonga kirmaydi|✗ Not admitted to the exam|✗ Не допускается к экзамену
+✗ Keyingi darajaga o‘tolmaydi|✗ Cannot move to the next level|✗ Не переходит на следующий уровень
+Bu yerda darsdagi baholarning o‘rtachasi hisobga olinadi.|This is the average of the class grades.|Здесь учитывается средний балл за уроки.
+Sizning o‘rtacha balingiz|Your average|Ваш средний балл
+Yakuniy ball nimadan yig‘iladi|What the final score is made of|Из чего складывается итоговый балл
+Muddatida topshirilmagan vazifa va test 0 ball bo‘ladi.|Homework and tests not submitted on time get 0 points.|Домашние задания и тесты, не сданные в срок, получают 0 баллов.
